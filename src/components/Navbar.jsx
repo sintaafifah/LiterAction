@@ -10,12 +10,12 @@ const navLinks = [
 
 const desktopClass = ({ isActive }) =>
   `font-heading text-sm font-semibold transition hover:text-blue-600 ${
-    isActive ? "text-blue-600" : "text-slate-700"
+    isActive ? "text-blue-600 bg-blue-50 rounded-lg px-3 py-2" : "text-slate-700 px-3 py-2"
   }`;
 
 const mobileClass = ({ isActive }) =>
   `font-heading text-sm font-semibold hover:text-blue-600 ${
-    isActive ? "text-blue-600" : "text-slate-700"
+    isActive ? "text-blue-600 bg-blue-50 rounded-lg px-3 py-2" : "text-slate-700 px-3 py-2"
   }`;
 
 function Navbar() {
@@ -24,7 +24,7 @@ function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b-2 border-sky-100 bg-white">
       <nav className="mx-auto flex min-h-16 max-w-[1080px] items-center justify-between px-5 py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2">
+        <Link to="/" onClick={() => setMenuOpen(false)} className="flex shrink-0 items-center gap-2">
           <img
             src="/images/literaction-logo.png"
             alt="LiterAction"
@@ -50,7 +50,7 @@ function Navbar() {
 
           <Link
             to="/register"
-            className="rounded-full bg-blue-600 px-5 py-2 font-heading text-sm font-bold !text-white shadow-sm transition hover:bg-blue-700"
+            className="rounded-full bg-blue-600 px-5 py-2 font-heading text-sm font-bold !text-white  transition hover:bg-blue-700"
           >
             Daftar
           </Link>
@@ -61,6 +61,7 @@ function Navbar() {
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
           aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
           className="rounded-lg p-2 text-2xl text-blue-600 hover:bg-blue-50 md:hidden"
         >
           {menuOpen ? "✕" : "☰"}
@@ -68,7 +69,7 @@ function Navbar() {
       </nav>
 
       {menuOpen && (
-        <div className="border-t border-sky-100 bg-white px-5 py-4 shadow-md md:hidden">
+        <div id="mobile-navigation" className="border-t border-sky-100 bg-white px-5 py-4  md:hidden">
           <div className="mx-auto flex max-w-[1080px] flex-col gap-4">
             {navLinks.map((link) => (
               <NavLink

@@ -1,0 +1,15 @@
+/* Scoped quiz and review styles */
+.lt-quiz { font-family: Roboto, sans-serif; color: #334155; }
+.lt-quiz h2, .lt-quiz h3, .lt-quiz button { font-family: Jost, sans-serif; }
+.lt-quiz h2, .lt-quiz h3 { font-weight: 600; }
+.lt-quiz button, .lt-quiz a, .lt-quiz textarea { transition: background-color .15s, border-color .15s; }
+.lt-quiz button:focus-visible, .lt-quiz a:focus-visible, .lt-quiz textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.lt-quiz button:disabled { cursor: not-allowed; opacity: .55; }
+.lt-quiz p, .lt-quiz li, .lt-quiz span { overflow-wrap: anywhere; }
+.lt-quiz textarea { resize: vertical; min-height: 110px; }
+@media (max-width: 560px) {
+ .lt-quiz section { padding: 16px; }
+ .lt-quiz [role="radio"], .lt-quiz [role="checkbox"] { align-items: flex-start; }
+ .lt-quiz [role="region"] { padding: 14px; }
+ .lt-quiz .flex.items-center.gap-3 { flex-wrap: wrap; }
+}

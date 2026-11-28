@@ -1,0 +1,8 @@
+.lt-progress { color: #334155; font-family: Roboto, sans-serif; }
+.lt-progress h2, .lt-progress h3 { font-family: Jost, sans-serif; }
+.lt-progress section { border-color: #dbe5ef; border-radius: 14px; }
+.lt-progress a, .lt-progress button { transition: background-color .15s, border-color .15s; }
+.lt-progress a:focus-visible, .lt-progress button:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.lt-progress-more { color: #2563eb; font-weight: 500; padding: 10px 18px; border: 1px solid #bfdbfe; border-radius: 8px; background: white; }
+.lt-progress-more:hover { background: #eff6ff; }
+@media (max-width: 560px) { .lt-progress section { padding: 16px; } .lt-progress h2 { font-size: 18px; } }

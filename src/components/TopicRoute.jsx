@@ -56,7 +56,7 @@ function TopicRoute({ need, children }) {
     );
   }
 
-  return cloneElement(children, { topic });
+  return cloneElement(children, { topic, key: topic.slug });
 }
 
 export default TopicRoute;

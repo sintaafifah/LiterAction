@@ -1,0 +1,17 @@
+/* Shared authentication styling; scoped to authentication pages. */
+.lt-auth { min-height:100vh; background:#f5f9ff; color:#0f172a; font-family:Roboto,sans-serif; }
+.lt-auth-grid { min-height:100vh; max-width:960px; margin:auto; padding:32px 24px; display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+.lt-auth-intro { display:flex; flex-direction:column; align-items:center; text-align:center; }
+.lt-auth-card { width:100%; max-width:420px; padding:28px; border:1px solid #dbe5ef; border-radius:16px; background:white; }
+.lt-auth-input { display:block; width:100%; min-height:44px; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:14px; color:#0f172a; background:#fff; }
+.lt-auth-input.lt-auth-password { padding-right:44px; }
+.lt-auth-input::placeholder { color:#64748b; }
+.lt-auth-input:focus { outline:2px solid #93c5fd; outline-offset:1px; border-color:#2563eb; }
+.lt-auth-submit { width:100%; min-height:44px; border:0; border-radius:8px; background:#2563eb; color:white; font-family:Jost,sans-serif; font-weight:600; padding:10px 16px; }
+.lt-auth-submit:hover { background:#1d4ed8; }
+.lt-auth a:focus-visible,.lt-auth button:focus-visible { outline:2px solid #2563eb; outline-offset:3px; }
+.lt-auth-note { font-size:13px; line-height:1.6; color:#475569; background:#f1f6fc; border:1px solid #dbe5ef; border-radius:8px; padding:10px 12px; margin-bottom:18px; }
+.lt-auth-note a { color:#1d4ed8; text-decoration:underline; }
+.lt-auth-message { font-size:13px; color:#334155; margin-bottom:14px; }
+@media(max-width:767px) { .lt-auth-grid { grid-template-columns:1fr; gap:0; padding:24px 16px; } .lt-auth-intro { display:none; } .lt-auth-card { padding:24px; } }
+@media(max-width:360px) { .lt-auth-card { padding:18px; } }

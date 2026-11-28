@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
+import GlossaryPage from "./pages/GlossaryPage";
+import FAQPage from "./pages/FAQPage";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import DashboardPage from "./pages/DashboardPage";
 import ArtikelPage from "./pages/ArtikelPage";
 import DetailArtikelPage from "./pages/DetailArtikelPage";
 
@@ -42,9 +43,11 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/artikel" element={<ArtikelPage />} />
         <Route path="/artikel/:slug" element={<DetailArtikelPage />} />
+        <Route path="/glosarium" element={<GlossaryPage />} />
+        <Route path="/faq" element={<FAQPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/dashboard" element={<Navigate to="/" replace />} />
 
         <Route path="/modul" element={<ModulPage />} />
         <Route

@@ -29,7 +29,7 @@ function Footer() {
 
           <div>
             <h3 className="mb-4 font-heading text-lg font-bold text-slate-900">
-              Navigasi
+              Jelajahi
             </h3>
 
             <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-slate-600">
@@ -45,22 +45,19 @@ function Footer() {
 
           <div>
             <h3 className="mb-4 font-heading text-lg font-bold text-slate-900">
-              LiterAction
+              Sumber
             </h3>
-
-            <p className="text-sm leading-relaxed text-slate-600">
-              Belajar, Investigasi, Berpikir Kritis.
-            </p>
-
-            <p className="mt-3 text-sm text-slate-600">
-              Mari menjadi pengguna digital yang cerdas dan bertanggung jawab.
-            </p>
+            <ul className="space-y-2 text-sm text-slate-600">
+              <li><Link to="/artikel" className="hover:text-blue-600">Artikel</Link></li>
+              <li><Link to="/glosarium" className="hover:text-blue-600">Glosarium</Link></li>
+              <li><Link to="/faq" className="hover:text-blue-600">FAQ</Link></li>
+            </ul>
           </div>
         </div>
 
         <div className="mt-10 border-t border-sky-200 pt-5 text-center">
           <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} LiterAction. All rights reserved.
+            © {new Date().getFullYear()} LiterAction. Belajar, Investigasi, Berpikir Kritis.
           </p>
         </div>
       </div>

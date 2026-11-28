@@ -258,10 +258,14 @@ export const ARTICLES = [
 
 export const getArticle = (slug) => ARTICLES.find((a) => a.slug === slug) || null;
 
-export const relatedArticles = (article, limit = 3) =>
-  ARTICLES.filter((a) => a.slug !== article.slug)
-    .sort((x, y) => Number(y.pillar === article.pillar) - Number(x.pillar === article.pillar))
-    .slice(0, limit);
+export function relatedArticles(article, limit = 3) {
+  const at = ARTICLES.findIndex((a) => a.slug === article.slug);
+  const distance = (i) => (i - at + ARTICLES.length) % ARTICLES.length;
+  return ARTICLES.map((item, i) => ({ item, i }))
+    .filter(({ item }) => item.slug !== article.slug)
+    .sort((a, b) => Number(b.item.pillar === article.pillar) - Number(a.item.pillar === article.pillar) || distance(a.i) - distance(b.i))
+    .slice(0, limit).map(({ item }) => item);
+}
 
 export const PILLAR_COVER = {
   skills: '/images/pillar-digital-skills.jpg',

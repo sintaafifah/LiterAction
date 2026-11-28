@@ -54,20 +54,3 @@ export function overallProgress(pillars, topics, records) {
   const total = rows.reduce((n, r) => n + r.total, 0);
   return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
 }
-
-export function scoreCase(caseData, selected, decision) {
-  const right = caseData.evidence.filter((e) => e.isCorrect).map((e) => e.id);
-  const wrong = caseData.evidence.filter((e) => !e.isCorrect).map((e) => e.id);
-  const correctCount = selected.filter((id) => right.includes(id)).length;
-  const wrongCount = selected.filter((id) => wrong.includes(id)).length;
-  const gain = right.length ? (correctCount / right.length) * 80 : 0;
-  const loss = wrong.length ? (wrongCount / wrong.length) * 80 : 0;
-  const decisionCorrect = decision === caseData.correctDecision;
-  return {
-    score: Math.max(0, Math.round(gain - loss)) + (decisionCorrect ? 20 : 0),
-    correctCount,
-    wrongCount,
-    totalCorrect: right.length,
-    decisionCorrect,
-  };
-}

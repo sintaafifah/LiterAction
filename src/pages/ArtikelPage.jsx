@@ -1,126 +1,122 @@
-import { Link, useSearchParams } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
-import { ARTICLES, PILLAR_COVER } from "../data/artikelData";
-import { PILLARS, getPillar } from "../data/topics";
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import MainLayout from "../layouts/MainLayout";
+import ArticleCard from "../components/ArticleCard";
+import { ARTICLES } from "../data/artikelData";
+
+// Urutan artikel pilihan (indeks pada ARTICLES), sama seperti di prototipe HTML.
+const FEATURED = [3, 4, 2, 5];
+const FIRST_BATCH = 6;
 
 function ArtikelPage() {
-  const [params, setParams] = useSearchParams();
-  const active = PILLARS.some((p) => p.id === params.get("pilar")) ? params.get("pilar") : "semua";
-  const list = active === "semua" ? ARTICLES : ARTICLES.filter((a) => a.pillar === active);
+  const slider = useRef(null);
+  const [showAll, setShowAll] = useState(false);
 
-  const chooseFilter = (id) => setParams(id === "semua" ? {} : { pilar: id });
+  const featured = FEATURED.map((i) => ARTICLES[i]).filter(Boolean);
+  const list = showAll ? ARTICLES : ARTICLES.slice(0, FIRST_BATCH);
+
+  const slide = (direction) => {
+    const el = slider.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * (el.clientWidth * 0.8), behavior: "smooth" });
+  };
 
   return (
-    <div className="bg-white">
-      <Navbar />
-
-      <main>
-        <section className="bg-gradient-to-br from-sky-50 via-white to-blue-50 px-5 py-14">
+    <MainLayout>
+        {/* 1. Judul + Artikel Pilihan */}
+        <section className="bg-[#f5f9ff] px-5 py-14">
           <div className="mx-auto max-w-[1080px]">
-            <span className="inline-flex rounded-full border border-blue-100 bg-white px-3 py-1.5 font-heading text-sm font-bold text-blue-700 shadow-sm">
-              Artikel LiterAction
-            </span>
-            <h1 className="mt-4 font-heading text-3xl font-extrabold text-slate-900 md:text-4xl">
+            <h1 className="font-heading text-3xl font-extrabold text-slate-900 md:text-4xl">
               Temukan Artikel Terbaru
             </h1>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
-              Bacaan singkat dan praktis untuk memperkuat literasi digitalmu,
-              dari keamanan akun sampai etika bermedia.
+              Bacaan singkat dan praktis untuk memperkuat literasi digitalmu, dari keamanan akun
+              sampai etika bermedia.
             </p>
+
+            <div className="mb-5 mt-10 flex items-center justify-between">
+              <h2 className="font-heading text-xl font-bold text-slate-900">Artikel Pilihan</h2>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => slide(-1)}
+                  aria-label="Geser ke kiri"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-sky-100 bg-white text-xl text-blue-600 transition hover:bg-sky-50"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  onClick={() => slide(1)}
+                  aria-label="Geser ke kanan"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-sky-100 bg-white text-xl text-blue-600 transition hover:bg-sky-50"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+
+            <div
+              ref={slider}
+              className="-mx-1 flex snap-x snap-mandatory gap-6 overflow-x-auto px-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {featured.map((item) => (
+                <ArticleCard
+                  key={item.slug}
+                  item={item}
+                  className="w-[270px] shrink-0 snap-start sm:w-[320px]"
+                />
+              ))}
+            </div>
           </div>
         </section>
 
+        {/* 2. Artikel untuk Kamu */}
         <section className="px-5 py-12">
           <div className="mx-auto max-w-[1080px]">
-            <div className="mb-8 flex flex-wrap gap-2">
-              {[{ id: "semua", name: "Semua" }, ...PILLARS].map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => chooseFilter(p.id)}
-                  className={`rounded-full px-5 py-2.5 font-heading text-sm font-semibold transition ${
-                    active === p.id
-                      ? "bg-blue-600 text-white shadow-sm"
-                      : "border border-sky-100 bg-white text-slate-600 hover:bg-sky-50 hover:text-blue-700"
-                  }`}
-                >
-                  {p.name}
-                </button>
+            <h2 className="mb-8 font-heading text-2xl font-extrabold text-slate-900">
+              Artikel <em className="not-italic text-blue-600">untuk Kamu</em>
+            </h2>
+
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {list.map((item) => (
+                <ArticleCard key={item.slug} item={item} />
               ))}
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {list.map((item) => {
-                const pillar = getPillar(item.pillar);
-                return (
-                  <Link
-                    key={item.slug}
-                    to={`/artikel/${item.slug}`}
-                    className="group flex flex-col overflow-hidden rounded-[22px] border-2 border-sky-100 bg-white shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg"
-                  >
-                    <div className="relative h-40 overflow-hidden bg-sky-50">
-                      <img
-                        src={PILLAR_COVER[item.pillar]}
-                        alt=""
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                      <span
-                        className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[11px] font-bold shadow-sm"
-                        style={{ color: pillar.color }}
-                      >
-                        {pillar.name}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col p-5">
-                      <span className="mb-2 text-xs font-semibold text-slate-400">
-                        {item.minutes} menit baca
-                      </span>
-                      <h2 className="font-heading text-lg font-bold leading-snug text-slate-900 transition group-hover:text-blue-600">
-                        {item.title}
-                      </h2>
-                      <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-                        {item.excerpt}
-                      </p>
-                      <span className="mt-4 font-heading text-sm font-bold text-blue-600">
-                        Baca artikel →
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {list.length === 0 && (
-              <p className="py-16 text-center text-slate-500">
-                Belum ada artikel untuk pilar ini.
-              </p>
+            {!showAll && ARTICLES.length > FIRST_BATCH && (
+              <div className="mt-8 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAll(true)}
+                  className="rounded-full bg-blue-600 px-8 py-3 font-heading text-sm font-bold text-white  transition hover:bg-blue-700"
+                >
+                  Lihat Lainnya
+                </button>
+              </div>
             )}
           </div>
         </section>
 
-        <section className="bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-14">
+        {/* 3. Ajakan belajar */}
+        <section className="bg-blue-700 px-5 py-14">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="font-heading text-3xl font-extrabold !text-white">
               Siap Jadi Pengguna Digital yang Cerdas?
             </h2>
             <p className="mt-4 leading-relaxed text-blue-50">
-              Lanjutkan dari membaca ke praktik: pelajari materi, selidiki
-              kasus nyata, lalu uji pemahamanmu.
+              Lanjutkan dari membaca ke praktik: pelajari materi, selidiki kasus nyata, lalu uji
+              pemahamanmu.
             </p>
             <Link
-              to="/modul"
-              className="mt-8 inline-flex rounded-full bg-white px-8 py-3 font-heading font-bold text-blue-700 shadow-md transition hover:-translate-y-1 hover:bg-blue-50"
+              to="/modul/phishing"
+              className="mt-8 inline-flex rounded-full bg-white px-8 py-3 font-heading font-bold !text-blue-700  transition  hover:bg-blue-50"
             >
               Mulai Belajar
             </Link>
           </div>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+      </MainLayout>
   );
 }
 

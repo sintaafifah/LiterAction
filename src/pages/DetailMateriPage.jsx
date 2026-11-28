@@ -1,180 +1,278 @@
-
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { materiData } from '../data/materiData';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import LearnShell from '../components/LearnShell';
+import Markdown from '../components/Markdown';
+import { getPillar } from '../data/topics';
+import { getMaterialSteps, getTopicContent } from '../data/topicContent';
 import {
   completeMaterial,
-  getCompletedMaterials,
-} from '../utils/progressStorage';
+  completeMaterialPart,
+  getMaterialParts,
+  getRecord,
+  saveReflection,
+  touch,
+} from '../utils/progressStore';
+import { MIN_REFLECTION } from '../utils/rules';
+import '../styles/material.css';
 
-export default function DetailMateriPage() {
-  const { id, materiId } = useParams();
+// Isi satu bagian materi. Konten kaya memakai markdown, konten otomatis memakai bagian + contoh + ringkasan.
+function SectionBody({ content, index, steps }) {
+  const last = steps.length - 1;
+  const sections = content.sec || [];
 
-  const daftarMateri = materiData[id] || [];
-  const materi = daftarMateri.find(
-    (item) => String(item.id) === materiId
-  );
-
-  const indexMateri = daftarMateri.findIndex(
-    (item) => String(item.id) === materiId
-  );
-
-  const [isCompleted, setIsCompleted] = useState(() => {
-  return getCompletedMaterials().some(
-    (item) =>
-      item.moduleId === Number(id) &&
-      item.materialId === Number(materiId)
-  );
-});
-
-const handleComplete = () => {
-  completeMaterial(id, materiId);
-  setIsCompleted(true);
-};
-
-  if (!materi) {
+  if (index === 0) {
+    if (content.introMd) return <Markdown text={content.introMd} />;
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f5f9ff] p-5">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-slate-800">
-            Materi Tidak Ditemukan
-          </h1>
-          <Link
-            to={`/modul/${id}`}
-            className="mt-5 inline-block rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white"
-          >
-            Kembali ke Detail Modul
-          </Link>
-        </div>
+      <div className="space-y-4">
+        <p className="text-[15px] leading-7 text-slate-600">{content.intro}</p>
+        {content.obj.length > 0 && (
+          <div className="rounded-xl border border-sky-100 bg-sky-50 p-5">
+            <p className="font-bold text-sky-800">Setelah bagian ini kamu dapat:</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600">
+              {content.obj.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="text-sm text-slate-400">
+          Prasyarat: tidak ada. Cukup kemampuan dasar memakai ponsel.
+        </p>
       </div>
     );
   }
 
-  const materiSebelumnya = daftarMateri[indexMateri - 1];
-  const materiSelanjutnya = daftarMateri[indexMateri + 1];
+  if (index === last) {
+    return content.sumMd ? (
+      <Markdown text={content.sumMd} />
+    ) : (
+      <ul className="space-y-2">
+        {content.sum.map((item) => (
+          <li key={item} className="flex gap-2 text-[15px] leading-7 text-slate-600">
+            <span className="font-bold text-sky-600">✓</span>
+            {item}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  const section = sections[index - 1];
+  if (section.md) return <Markdown text={section.md} />;
 
   return (
-    <div className="min-h-screen bg-[#f5f9ff] text-slate-700">
-      <main className="mx-auto max-w-4xl px-5 py-8 sm:px-8">
+    <div className="space-y-5">
+      {section.parts?.map((part) => (
+        <div key={part.heading}>
+          <h3 className="mb-2 text-lg font-bold text-slate-800">{part.heading}</h3>
+          <p className="text-[15px] leading-7 text-slate-600">{part.text}</p>
+        </div>
+      ))}
+      {section.example && (
+        <div className="rounded-xl border border-sky-100 bg-sky-50 p-5">
+          <p className="font-bold text-sky-800">Contoh Kasus</p>
+          <p className="mt-1 text-sm leading-7 text-slate-600">{section.example}</p>
+        </div>
+      )}
+      {section.summary?.length > 0 && (
+        <div className="rounded-xl border border-blue-100 bg-blue-50 p-5">
+          <p className="font-bold text-blue-800">Rangkuman</p>
+          <ul className="mt-2 space-y-1.5">
+            {section.summary.map((item) => (
+              <li key={item} className="flex gap-2 text-sm text-slate-600">
+                <span className="font-bold text-blue-600">✓</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
 
-        <Link
-          to={`/modul/${id}`}
-          className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-sky-700 hover:text-sky-900"
-        >
-          ← Kembali ke Detail Modul
+export default function DetailMateriPage({ topic }) {
+  return <MaterialReader key={topic.slug} topic={topic} />;
+}
+
+function MaterialReader({ topic }) {
+  const { materiId } = useParams();
+  const navigate = useNavigate();
+  const pillar = getPillar(topic.pillar);
+  const content = getTopicContent(topic);
+  const steps = getMaterialSteps(topic);
+
+  const total = steps.length;
+  const index = Number(materiId) - 1; // /materi/1 = Pengantar
+  const valid = Number.isInteger(index) && index >= 0 && index < total;
+  const isLast = index === total - 1;
+
+  const [readParts, setReadParts] = useState(() => getMaterialParts(topic.slug));
+  const [reflection, setReflection] = useState(() => getRecord(topic.slug).m?.refl || '');
+
+  useEffect(() => {
+    touch(topic.slug, 'materi');
+  }, [topic.slug]);
+
+  if (!valid) return <Navigate to={`/modul/${topic.slug}/materi/1`} replace />;
+
+  const reflectionOk = !content.refl || reflection.trim().length >= MIN_REFLECTION;
+  const missing = steps.findIndex((_, i) => i !== total - 1 && !readParts.includes(i));
+  const finishedCount = steps.filter((_, i) => readParts.includes(i)).length;
+  const mins = Math.max(
+    1,
+    Math.round(JSON.stringify(content).split(/\s+/).length / 180)
+  );
+
+  const goTo = (i) => navigate(`/modul/${topic.slug}/materi/${i + 1}`);
+
+  const handleNext = () => {
+    if (!isLast) {
+      // Bagian terakhir (refleksi) tidak dicatat di sini agar topik baru selesai setelah refleksi dikirim.
+      const record = completeMaterialPart(topic.slug, index, total);
+      setReadParts(record.m?.parts || []);
+      goTo(index + 1);
+      return;
+    }
+    if (!reflectionOk || missing !== -1) return;
+    saveReflection(topic.slug, reflection.trim());
+    completeMaterial(topic.slug, total, Boolean(content.refl));
+    navigate(`/modul/${topic.slug}`);
+  };
+
+  const onReflectionChange = (value) => {
+    setReflection(value);
+    saveReflection(topic.slug, value);
+  };
+
+  return (
+    <LearnShell active="topik" title="Materi Pembelajaran">
+      <div className="lt-material">
+      <nav className="mb-5 flex flex-wrap items-center gap-2 text-sm" aria-label="Breadcrumb">
+        <Link to="/modul" className="font-semibold text-sky-700 hover:text-sky-900">
+          Topik
         </Link>
+        <span className="text-slate-300">›</span>
+        <Link to={`/modul?pilar=${topic.pillar}`} className="text-slate-500 hover:text-sky-700">
+          {pillar.name}
+        </Link>
+        <span className="text-slate-300">›</span>
+        <Link to={`/modul/${topic.slug}`} className="text-slate-500 hover:text-sky-700">
+          {topic.title}
+        </Link>
+        <span className="text-slate-300">›</span>
+        <span className="font-semibold text-slate-700">Materi</span>
+      </nav>
 
-        <div className="mb-6">
-          <p className="text-sm font-medium text-sky-600">
-            Phishing Detective
-          </p>
+      <div className="lt-material-grid">
+        <aside className="lt-material-toc">
+          <p className="mb-3 flex items-center gap-2 px-2 font-bold text-slate-800">Daftar materi</p>
+          <p className="lt-material-count">{finishedCount} dari {total} bagian selesai</p>
+          <progress max={total} value={finishedCount} aria-label="Progres materi" />
+          <nav className="space-y-1" aria-label="Bagian materi">
+            {steps.map((label, j) => {
+              const current = j === index;
+              const done = readParts.includes(j);
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-current={current ? "step" : undefined}
+                  onClick={() => goTo(j)}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
+                    current
+                      ? 'bg-sky-50 font-semibold text-sky-700'
+                      : 'text-slate-500 hover:bg-sky-50/60'
+                  }`}
+                >
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${
+                      done && !current
+                        ? 'border-emerald-500 bg-emerald-500 text-white'
+                        : current
+                          ? 'border-sky-500'
+                          : 'border-slate-300'
+                    }`}
+                  >
+                    {done && !current ? '✓' : ''}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    {j + 1}. {label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
 
-          <h1 className="mt-2 text-3xl font-bold text-slate-800">
-            {materi.title}
-          </h1>
-
-          <p className="mt-3 text-sm leading-relaxed text-slate-500">
-            {materi.description}
-          </p>
-        </div>
-
-        <div className="mb-8 h-2 overflow-hidden rounded-full bg-slate-200">
-          <div
-            className="h-full rounded-full bg-sky-500"
-            style={{
-              width: `${((indexMateri + 1) / daftarMateri.length) * 100}%`
-            }}
-          />
-        </div>
-
-        <article className="rounded-2xl border border-sky-100 bg-white p-6 shadow-sm sm:p-8">
-
-          {materi.content.map((bagian, index) => (
-            <section key={index} className="mb-7 last:mb-0">
-              <h2 className="mb-3 text-xl font-bold text-slate-800">
-                {bagian.heading}
+        <section className="lt-material-paper">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="text-xl font-bold leading-snug text-slate-800 sm:text-2xl">
+                {topic.title}: {content.sub}
               </h2>
-
-              <p className="text-sm leading-7 text-slate-600">
-                {bagian.text}
+              <p className="mt-1 text-sm text-slate-400">
+                Pelajari konsep, contoh, dan istilah penting dalam topik ini.
               </p>
-            </section>
-          ))}
-
-          <div className="mt-8 rounded-xl border border-sky-100 bg-sky-50 p-5">
-            <h2 className="mb-2 font-bold text-sky-800">
-              Contoh Kasus
-            </h2>
-
-            <p className="text-sm leading-7 text-slate-600">
-              {materi.example}
-            </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2 rounded-full bg-sky-50 px-4 py-2 text-xs font-semibold text-sky-700">
+              <span>±{mins} menit membaca</span>
+              <span className="text-sky-300">|</span>
+              <span>{total} bagian</span>
+            </div>
           </div>
 
-          <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-5">
-            <h2 className="mb-3 font-bold text-blue-800">
-              Rangkuman Materi
-            </h2>
+          <hr className="my-6 border-slate-100" />
 
-            <ul className="space-y-2">
-              {materi.summary.map((item, index) => (
-                <li key={index} className="flex gap-2 text-sm text-slate-600">
-                  <span className="font-bold text-blue-600">✓</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <h3 className="mb-4 text-xl font-bold text-slate-800">
+            {index + 1}. {steps[index]}
+          </h3>
 
-        </article>
+          <div className="lt-material-prose"><SectionBody content={content} index={index} steps={steps} /></div>
 
-        <div className="mt-6">
-  <button
-    type="button"
-    onClick={handleComplete}
-    disabled={isCompleted}
-    className={`w-full rounded-xl px-5 py-3 text-sm font-semibold transition ${
-      isCompleted
-        ? 'cursor-default bg-emerald-100 text-emerald-700'
-        : 'bg-sky-600 text-white hover:bg-sky-700'
-    }`}
-  >
-    {isCompleted ? '✓ Materi Sudah Selesai' : 'Tandai Materi Selesai'}
-  </button>
-</div>
+          {isLast && content.refl && (
+            <div className="mt-8 rounded-xl border border-sky-100 bg-sky-50/60 p-5">
+              <label htmlFor="refleksi" className="font-semibold text-slate-800">
+                {content.refl}
+              </label>
+              <textarea
+                id="refleksi"
+                value={reflection}
+                onChange={(e) => onReflectionChange(e.target.value)}
+                rows={4}
+                placeholder={`Tulis refleksimu (minimal ${MIN_REFLECTION} karakter)`}
+                className="mt-3 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              />
+              <p className={`mt-1 text-xs ${reflectionOk ? 'text-emerald-600' : 'text-slate-400'}`}>
+                {reflectionOk ? 'Siap.' : `Tulis sedikit lagi (minimal ${MIN_REFLECTION} karakter).`}
+              </p>
+            </div>
+          )}
 
-        <div className="mt-7 flex items-center justify-between gap-3">
+          {isLast && missing !== -1 && <p className="lt-material-notice">Selesaikan bagian sebelumnya terlebih dahulu. <button type="button" onClick={() => goTo(missing)}>Buka bagian yang belum selesai</button>.</p>}
+          <hr className="my-6 border-slate-100" />
 
-          {materiSebelumnya ? (
-            <Link
-              to={`/modul/${id}/materi/${materiSebelumnya.id}`}
-              className="rounded-xl border border-sky-200 bg-white px-4 py-3 text-sm font-semibold text-sky-700 hover:bg-sky-50"
+          <div className="lt-material-actions">
+            <button
+              type="button"
+              onClick={() => goTo(index - 1)}
+              disabled={index === 0}
+              className="rounded-xl border border-sky-200 bg-white px-5 py-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               ← Sebelumnya
-            </Link>
-          ) : (
-            <div />
-          )}
-
-          {materiSelanjutnya ? (
-            <Link
-              to={`/modul/${id}/materi/${materiSelanjutnya.id}`}
-              className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-700"
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={isLast && (!reflectionOk || missing !== -1)}
+              className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Selanjutnya →
-            </Link>
-          ) : (
-            <Link
-              to={`/modul/${id}`}
-              className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-700"
-            >
-              Selesai →
-            </Link>
-          )}
-
-        </div>
-
-      </main>
-    </div>
+              {isLast ? 'Selesaikan materi' : 'Selanjutnya'} →
+            </button>
+          </div>
+        </section>
+      </div>
+      </div>
+    </LearnShell>
   );
 }

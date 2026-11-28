@@ -1,0 +1,14 @@
+/* Scoped styles for the investigation only. */
+.lt-case { font-family: Roboto, sans-serif; color: #334155; }
+.lt-case h2, .lt-case h3, .lt-case button, .lt-case-steps { font-family: Jost, sans-serif; }
+.lt-case h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); font-weight: 600; }
+.lt-case h3 { font-weight: 600; }
+.lt-case p, .lt-case li { overflow-wrap: anywhere; }
+.lt-case-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
+.lt-case-steps li { border-bottom: 2px solid #dbe5ef; padding: 10px 4px; font-size: .875rem; color: #64748b; }
+.lt-case-steps li.current { border-color: #2563eb; color: #1d4ed8; font-weight: 600; }
+.lt-case-steps li.completed { border-color: #93c5fd; color: #334155; }
+.lt-case button:focus-visible, .lt-case a:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.lt-case button:disabled { cursor: not-allowed; }
+.lt-case article { min-width: 0; }
+@media(max-width:560px) { .lt-case-steps { grid-template-columns: repeat(2,minmax(0,1fr)); } .lt-case section, .lt-case article { padding: 16px; } }

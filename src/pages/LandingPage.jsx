@@ -1,6 +1,8 @@
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import MainLayout from "../layouts/MainLayout";
+import { getLast, getRecords } from "../utils/progressStore";
+import { pillarProgress, topicStatus } from "../utils/rules";
 import { Link } from "react-router-dom";
+import { PILLARS, TOPICS, getTopic, isAvailable, topicsOfPillar } from "../data/topics";
 
 const benefits = [
   {
@@ -83,25 +85,28 @@ function SectionTitle({ label, title, description }) {
 }
 
 function LandingPage() {
-  return (
-    <div className="bg-white">
-      <Navbar />
+  const records = getRecords();
+  const last = getLast();
+  const lastTopic = last ? getTopic(last.slug) : null;
+  const resume = lastTopic && isAvailable(lastTopic) &&
+    topicStatus(records[lastTopic.slug], lastTopic.has).state !== "done" ? lastTopic : null;
+  const byPillar = pillarProgress(PILLARS, TOPICS, records);
 
-      <main>
+  return (
+    <MainLayout>
         {/* HERO SECTION */}
         <section
           id="beranda"
-          className="relative bg-gradient-to-br from-sky-50 via-white to-blue-50"
+          className="relative bg-[#f5f9ff]"
         >
           <div className="mx-auto grid min-h-[460px] max-w-[1080px] items-center gap-8 px-5 py-12 md:grid-cols-2 md:py-14">
             <div>
-              <span className="inline-flex rounded-full border border-blue-100 bg-white px-3 py-1.5 font-heading text-sm font-bold text-blue-700 shadow-sm">
-                ✨ Selamat Datang di LiterAction
+              <span className="inline-flex rounded-full border border-blue-100 bg-white px-3 py-1.5 font-heading text-sm font-bold text-blue-700 ">
+                Selamat Datang di LiterAction
               </span>
 
               <h1 className="mt-4 font-heading text-3xl font-extrabold leading-tight text-slate-900 md:text-[40px]">
-                Jadilah Pengguna Digital yang{" "}
-                <span className="text-blue-600">Cerdas dan Bijak!</span>
+                Pelajari dunia digital dengan cara yang menyenangkan.
               </h1>
 
               <p className="mt-6 max-w-lg text-base leading-relaxed text-slate-600 md:text-lg">
@@ -112,18 +117,18 @@ function LandingPage() {
 
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link
-                  to="/register"
-                  className="rounded-full bg-blue-600 px-7 py-3 font-heading font-bold !text-white shadow-lg shadow-blue-200 transition hover:-translate-y-1 hover:bg-blue-700"
+                  to="/modul/phishing"
+                  className="rounded-full bg-blue-600 px-7 py-3 font-heading font-bold !text-white   transition  hover:bg-blue-700"
                 >
                   Mulai Belajar →
                 </Link>
 
-                <a
-                  href="#tentang"
+                <Link
+                  to="/progress"
                   className="rounded-full border-2 border-blue-600 bg-white px-7 py-3 font-heading font-bold text-blue-600 transition hover:bg-blue-50"
                 >
-                  Pelajari Lebih Lanjut
-                </a>
+                  Lihat Progres
+                </Link>
               </div>
 
               <div className="mt-10 flex flex-wrap gap-6 text-sm font-medium text-slate-600">
@@ -134,19 +139,27 @@ function LandingPage() {
             </div>
 
             <div className="relative flex items-center justify-center">
-              <div className="absolute h-72 w-72 rounded-full bg-sky-100 blur-3xl md:h-96 md:w-96" />
 
               <img
                 src="/images/hero-mascot.webp"
                 alt="Maskot LiterAction sedang belajar menggunakan laptop"
-                className="relative z-10 w-full max-w-[380px] object-contain drop-shadow-xl"
+                className="relative z-10 w-full max-w-[380px] object-contain "
               />
             </div>
           </div>
         </section>
 
-        {/* ABOUT SECTION */}
-        
+        {resume && (
+          <section className="mx-auto max-w-[1080px] px-5 pt-6">
+            <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-sky-200 bg-white p-5">
+              <div className="min-w-0 flex-1">
+                <h2 className="font-heading font-bold text-slate-800">Lanjutkan Belajar</h2>
+                <p className="mt-1 text-sm text-slate-600">{resume.title} · {new Date(last.at).toLocaleString("id-ID")}</p>
+              </div>
+              <Link to={`/modul/${resume.slug}`} className="rounded-full bg-blue-600 px-5 py-2 font-heading font-bold !text-white">Lanjutkan</Link>
+            </div>
+          </section>
+        )}
 
         {/* WHAT IS DIGITAL LITERACY SECTION */}
         <section id="apa-itu" className="bg-white px-5 py-12 md:py-16">
@@ -175,12 +188,11 @@ function LandingPage() {
 
               
 <Link
-  to="/artikel"
-  style={{ color: "#ffffff" }}
-  className="mt-6 inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 font-heading text-sm font-bold transition hover:bg-blue-700"
->
-  Baca Artikel <span>›</span>
-</Link>
+                to="/artikel"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 font-heading text-sm font-bold !text-white transition hover:bg-blue-700"
+              >
+                Baca Artikel <span>›</span>
+              </Link>
 
             </div>
           </div>
@@ -201,7 +213,7 @@ function LandingPage() {
               {benefits.map((item) => (
                 <article
                   key={item.title}
-                  className="rounded-[22px] border-2 border-sky-100 bg-white p-6 text-center shadow-sm transition hover:-translate-y-2 hover:border-sky-300 hover:shadow-lg"
+                  className="rounded-[22px] border-2 border-sky-100 bg-white p-6 text-center  transition  hover:border-sky-300 "
                 >
                   <img
                     src={item.image}
@@ -254,7 +266,7 @@ function LandingPage() {
         <Link
           to={`/modul?pilar=${item.id}`}
           key={item.number}
-          className="group flex flex-col gap-4 rounded-[20px] border border-sky-100 bg-white p-3 transition duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg sm:flex-row sm:items-stretch sm:gap-4"
+          className="group flex flex-col gap-4 rounded-[20px] border border-sky-100 bg-white p-3 transition duration-300  hover:border-sky-300  sm:flex-row sm:items-stretch sm:gap-4"
         >
           {/* Gambar */}
           <div className="relative min-h-[170px] overflow-hidden rounded-2xl bg-sky-50 sm:min-h-[175px] sm:w-[38%] sm:shrink-0">
@@ -274,7 +286,8 @@ function LandingPage() {
               </span>
 
               <span className="rounded-lg bg-sky-50 px-3 py-1 text-xs font-semibold text-slate-600">
-                Literasi Digital
+                {topicsOfPillar(item.id).length} topik ·{" "}
+                {topicsOfPillar(item.id).filter(isAvailable).length} tersedia
               </span>
             </div>
 
@@ -286,6 +299,12 @@ function LandingPage() {
               {item.description}
             </p>
 
+            <div>
+              <p className="mb-1 text-xs text-slate-600">{byPillar.find((p) => p.id === item.id)?.done ?? 0} dari {topicsOfPillar(item.id).length} topik selesai</p>
+              <div className="h-2 overflow-hidden rounded-full bg-sky-100" role="progressbar" aria-label={`Progres ${item.title}`} aria-valuenow={byPillar.find((p) => p.id === item.id)?.pct ?? 0} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full rounded-full bg-blue-600" style={{ width: `${byPillar.find((p) => p.id === item.id)?.pct ?? 0}%` }} />
+              </div>
+            </div>
             <div className="mt-1 flex items-center gap-2 font-heading text-sm font-bold text-blue-600">
               <span>Pelajari Pilar</span>
               <span className="transition group-hover:translate-x-1">→</span>
@@ -327,7 +346,7 @@ function LandingPage() {
           {/* Kartu alur pembelajaran */}
           <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
             {/* Langkah 1 */}
-            <article className="flex min-h-[125px] items-center gap-4 rounded-[20px] border-2 border-sky-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md">
+            <article className="flex min-h-[125px] items-center gap-4 rounded-[20px] border-2 border-sky-100 bg-white p-4  transition duration-300  hover:border-sky-300 ">
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-sky-50">
                 <img
                   src="/images/step-materi.webp"
@@ -354,7 +373,7 @@ function LandingPage() {
             </div>
 
             {/* Langkah 2 */}
-            <article className="flex min-h-[125px] items-center gap-4 rounded-[20px] border-2 border-sky-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md">
+            <article className="flex min-h-[125px] items-center gap-4 rounded-[20px] border-2 border-sky-100 bg-white p-4  transition duration-300  hover:border-sky-300 ">
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-sky-50">
                 <img
                   src="/images/step-investigasi.webp"
@@ -380,7 +399,7 @@ function LandingPage() {
             </div>
 
             {/* Langkah 3 */}
-            <article className="flex min-h-[125px] items-center gap-4 rounded-[20px] border-2 border-sky-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md">
+            <article className="flex min-h-[125px] items-center gap-4 rounded-[20px] border-2 border-sky-100 bg-white p-4  transition duration-300  hover:border-sky-300 ">
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-sky-50">
                 <img
                   src="/images/step-latihan.webp"
@@ -434,7 +453,7 @@ function LandingPage() {
     </div>
 
     <div className="grid gap-4 md:grid-cols-3">
-      <article className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5 transition hover:-translate-y-1 hover:shadow-md">
+      <article className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5 transition  ">
         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-2xl">
           🎯
         </div>
@@ -447,7 +466,7 @@ function LandingPage() {
         </p>
       </article>
 
-      <article className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5 transition hover:-translate-y-1 hover:shadow-md">
+      <article className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5 transition  ">
         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-2xl">
           💡
         </div>
@@ -460,7 +479,7 @@ function LandingPage() {
         </p>
       </article>
 
-      <article className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5 transition hover:-translate-y-1 hover:shadow-md">
+      <article className="rounded-2xl border border-sky-100 bg-sky-50/60 p-5 transition  ">
         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white text-2xl">
           🌐
         </div>
@@ -477,34 +496,7 @@ function LandingPage() {
 </section>
 
 
-        {/* CTA SECTION */}
-        <section className="bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-16">
-          <div className="mx-auto max-w-3xl text-center">
-            
-<h2
-  style={{ color: "#ffff" }}
-  className="font-heading text-3xl font-extrabold md:text-4xl"
->
-  Siap Menjadi Generasi Digital yang Cerdas?
-</h2>
-
-            <p className="mt-4 leading-relaxed text-blue-50">
-              Mulai langkah kecilmu hari ini dan jadilah pengguna digital yang
-              lebih kritis, bijak, dan bertanggung jawab.
-            </p>
-
-            <Link
-              to="/register"
-              className="mt-8 inline-flex rounded-full bg-white px-8 py-3 font-heading font-bold text-blue-700 shadow-md transition hover:-translate-y-1 hover:bg-blue-50"
-            >
-              Daftar Sekarang
-            </Link>
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+    </MainLayout>
   );
 }
 

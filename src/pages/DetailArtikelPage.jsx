@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
-import { PILLAR_COVER, getArticle, relatedArticles } from "../data/artikelData";
+import MainLayout from "../layouts/MainLayout";
+import ArticleCard from "../components/ArticleCard";
+import { relatedArticles, PILLAR_COVER, getArticle } from "../data/artikelData";
 import { getPillar } from "../data/topics";
 
 function DetailArtikelPage() {
@@ -10,9 +10,8 @@ function DetailArtikelPage() {
 
   if (!article) {
     return (
-      <div className="bg-white">
-        <Navbar />
-        <main className="mx-auto max-w-[720px] px-5 py-24 text-center">
+      <MainLayout>
+        <div className="mx-auto max-w-[720px] px-5 py-24 text-center">
           <h1 className="font-heading text-2xl font-extrabold text-slate-900">
             Artikel tidak ditemukan
           </h1>
@@ -25,9 +24,8 @@ function DetailArtikelPage() {
           >
             Lihat semua artikel
           </Link>
-        </main>
-        <Footer />
-      </div>
+        </div>
+      </MainLayout>
     );
   }
 
@@ -35,44 +33,40 @@ function DetailArtikelPage() {
   const related = relatedArticles(article);
 
   return (
-    <div className="bg-white">
-      <Navbar />
-
-      <main className="px-5 py-10">
-        <div className="mx-auto max-w-[760px]">
+    <MainLayout>
+      <div className="px-5 py-10">
+        <div className="mx-auto max-w-[720px]">
           <nav className="mb-6 text-sm text-slate-500" aria-label="Breadcrumb">
-            <Link to="/artikel" className="hover:text-blue-600">
+            <Link to="/artikel" className="font-semibold text-blue-600 hover:text-blue-800">
               Artikel
             </Link>
             <span className="mx-2">›</span>
-            <span className="text-slate-700">{pillar.name}</span>
+            <span className="font-semibold text-slate-700">{article.title}</span>
           </nav>
 
           <article>
-            <img
-              src={PILLAR_COVER[article.pillar]}
-              alt=""
-              className="mb-6 h-56 w-full rounded-[22px] object-cover"
-            />
-
-            <div className="mb-3 flex flex-wrap items-center gap-2">
+            <div className="relative mb-6 overflow-hidden rounded-[22px] bg-sky-50">
+              <img
+                src={PILLAR_COVER[article.pillar]}
+                alt=""
+                className="h-56 w-full object-cover"
+              />
               <span
-                className="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold"
+                className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold "
                 style={{ color: pillar.color }}
               >
                 {pillar.name}
               </span>
-              <span className="text-xs font-semibold text-slate-400">
-                {article.minutes} menit baca
-              </span>
             </div>
 
-            <h1 className="font-heading text-3xl font-extrabold leading-tight text-slate-900 md:text-4xl">
+            <span className="inline-block rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-blue-700">
+              {article.minutes} menit baca
+            </span>
+
+            <h1 className="mt-3 font-heading text-3xl font-extrabold leading-tight text-slate-900 md:text-4xl">
               {article.title}
             </h1>
-            <p className="mt-4 text-lg leading-relaxed text-slate-600">
-              {article.excerpt}
-            </p>
+            <p className="mt-4 text-lg leading-relaxed text-slate-600">{article.excerpt}</p>
 
             <div className="mt-8 space-y-5 text-base leading-relaxed text-slate-700">
               {article.body.map((block, i) => {
@@ -86,7 +80,7 @@ function DetailArtikelPage() {
                 if (block.type === "ul") {
                   return (
                     <ul key={i} className="list-disc space-y-2 pl-6">
-                      {block.items.map((item) => (
+                      {(Array.isArray(block.items) ? block.items : [block.items]).map((item) => (
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
@@ -96,45 +90,14 @@ function DetailArtikelPage() {
               })}
             </div>
           </article>
-
-          <div className="mt-10 rounded-[22px] bg-sky-50 p-6">
-            <h2 className="font-heading text-lg font-bold text-slate-900">
-              Lanjutkan dari membaca ke praktik
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Pelajari materi, selidiki kasus nyata, lalu uji pemahamanmu.
-            </p>
-            <Link
-              to={`/modul?pilar=${article.pillar}`}
-              className="mt-4 inline-flex rounded-full bg-blue-600 px-6 py-3 font-heading text-sm font-bold !text-white hover:bg-blue-700"
-            >
-              Jelajahi topik {pillar.name}
-            </Link>
-          </div>
         </div>
 
         <section className="mx-auto mt-14 max-w-[1080px]">
           <h2 className="mb-6 font-heading text-2xl font-extrabold text-slate-900">
-            Baca artikel ini juga
+            Baca artikel ini <em className="not-italic text-blue-600">juga</em>
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((item) => (
-              <Link
-                key={item.slug}
-                to={`/artikel/${item.slug}`}
-                className="rounded-[22px] border-2 border-sky-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg"
-              >
-                <span className="text-xs font-semibold text-slate-400">
-                  {item.minutes} menit baca
-                </span>
-                <h3 className="mt-2 font-heading text-base font-bold text-slate-900">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {item.excerpt}
-                </p>
-              </Link>
-            ))}
+            {related.map((item) => <ArticleCard key={item.slug} item={item} />)}
           </div>
           <p className="mt-6">
             <Link to="/artikel" className="font-heading text-sm font-bold text-blue-600">
@@ -142,10 +105,8 @@ function DetailArtikelPage() {
             </Link>
           </p>
         </section>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 }
 

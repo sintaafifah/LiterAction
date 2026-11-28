@@ -1,0 +1,21 @@
+.lt-material { font-family: Roboto, Arial, sans-serif; color: #334155; }
+.lt-material-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+.lt-material-toc, .lt-material-paper { background: #fff; border: 1px solid #dbe5ef; border-radius: 16px; }
+.lt-material-toc { padding: 16px; position: sticky; top: 88px; max-height: calc(100vh - 110px); overflow: auto; }
+.lt-material-count { font-size: 12px; color: #64748b; margin: 0 8px 6px; }
+.lt-material-toc progress { width: 100%; height: 6px; accent-color: #2563eb; margin-bottom: 14px; }
+.lt-material-paper { min-width: 0; padding: clamp(20px, 3vw, 36px); }
+.lt-material-paper h2, .lt-material-paper h3 { color: #172b4d; font-family: Jost, Roboto, sans-serif; }
+.lt-material-prose { max-width: 720px; overflow-wrap: anywhere; }
+.lt-material-prose p, .lt-material-prose li { font-size: 16px; line-height: 1.8; color: #334155; }
+.lt-material-prose h3 { font-size: 19px; line-height: 1.4; }
+.lt-material-prose blockquote { border-radius: 0 6px 6px 0; border-left-width: 3px; background: #f1f6fc; }
+.lt-material-actions { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lt-material-actions button { border-radius: 999px; }
+.lt-material-actions button:last-child { background: #2563eb; }
+.lt-material-actions button:last-child:hover:not(:disabled) { background: #1d4ed8; }
+.lt-material-notice { margin-top: 20px; font-size: 14px; line-height: 1.6; }
+.lt-material-notice button { color: #1d4ed8; text-decoration: underline; }
+.lt-material button:focus-visible, .lt-material a:focus-visible, .lt-material textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+@media (max-width: 860px) { .lt-material-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } .lt-material-toc { position: static; max-height: none; } .lt-material-toc nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; } }
+@media (max-width: 560px) { .lt-material-toc nav { grid-template-columns: minmax(0,1fr); } .lt-material-paper { padding: 18px; } .lt-material-actions button { flex: 1 1 130px; padding: 10px; } }
