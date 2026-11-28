@@ -1,44 +1,97 @@
-
-import { Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import DashboardPage from "./pages/DashboardPage";
+import ArtikelPage from "./pages/ArtikelPage";
+import DetailArtikelPage from "./pages/DetailArtikelPage";
 
 import ModulPage from "./pages/ModulPage";
 import DetailModulPage from "./pages/DetailModulPage";
 import DetailMateriPage from "./pages/DetailMateriPage";
 import CaseStudyPage from "./pages/CaseStudyPage";
 import QuizPage from "./pages/QuizPage";
+import QuizResultPage from "./pages/QuizResultPage";
 import ProgressPage from "./pages/ProgressPage";
+import TopicRoute from "./components/TopicRoute";
+
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView();
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return null;
+}
 
 function App() {
   return (
-    <Routes>
-      {/* Halaman utama FE1 */}
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/dashboard" element={<DashboardPage />} />
+    <>
+      <ScrollManager />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/artikel" element={<ArtikelPage />} />
+        <Route path="/artikel/:slug" element={<DetailArtikelPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
 
-      {/* Halaman pembelajaran FE2 */}
-      <Route path="/modul" element={<ModulPage />} />
-      <Route path="/modul/:id" element={<DetailModulPage />} />
-      <Route
-        path="/modul/:id/materi/:materiId"
-        element={<DetailMateriPage />}
-      />
-      <Route
-        path="/modul/:id/investigasi"
-        element={<CaseStudyPage />}
-      />
-      <Route
-        path="/modul/:id/kuis"
-        element={<QuizPage />}
-      />
-      <Route path="/progress" element={<ProgressPage />} />
-    </Routes>
+        <Route path="/modul" element={<ModulPage />} />
+        <Route
+          path="/modul/:id"
+          element={
+            <TopicRoute>
+              <DetailModulPage />
+            </TopicRoute>
+          }
+        />
+        <Route
+          path="/modul/:id/materi/:materiId"
+          element={
+            <TopicRoute need="materi">
+              <DetailMateriPage />
+            </TopicRoute>
+          }
+        />
+        <Route
+          path="/modul/:id/investigasi"
+          element={
+            <TopicRoute need="investigasi">
+              <CaseStudyPage />
+            </TopicRoute>
+          }
+        />
+        <Route
+          path="/modul/:id/kuis"
+          element={
+            <TopicRoute need="kuis">
+              <QuizPage />
+            </TopicRoute>
+          }
+        />
+        <Route
+          path="/modul/:id/hasil/:attemptId"
+          element={
+            <TopicRoute need="kuis">
+              <QuizResultPage />
+            </TopicRoute>
+          }
+        />
+        <Route path="/progress" element={<ProgressPage />} />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
 

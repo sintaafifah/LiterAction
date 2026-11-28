@@ -1,10 +1,19 @@
+import { Link } from "react-router-dom";
+
+const footerLinks = [
+  { label: "Beranda", to: "/" },
+  { label: "Artikel", to: "/artikel" },
+  { label: "Topik", to: "/modul" },
+  { label: "Progres", to: "/progress" },
+  { label: "Tentang Kami", to: "/#tentang" },
+  { label: "Empat Pilar", to: "/#pilar" },
+];
 
 function Footer() {
   return (
     <footer className="border-t-2 border-sky-100 bg-sky-50">
       <div className="mx-auto max-w-[1080px] px-5 py-10">
         <div className="grid gap-8 md:grid-cols-3">
-          {/* Brand */}
           <div>
             <img
               src="/images/literaction-logo.png"
@@ -18,37 +27,22 @@ function Footer() {
             </p>
           </div>
 
-          {/* Navigasi */}
           <div>
             <h3 className="mb-4 font-heading text-lg font-bold text-slate-900">
               Navigasi
             </h3>
 
-            <ul className="space-y-2 text-sm text-slate-600">
-              <li>
-                <a href="#beranda" className="transition hover:text-blue-600">
-                  Beranda
-                </a>
-              </li>
-              <li>
-                <a href="#tentang" className="transition hover:text-blue-600">
-                  Tentang Kami
-                </a>
-              </li>
-              <li>
-                <a href="#pilar" className="transition hover:text-blue-600">
-                  Pilar Literasi
-                </a>
-              </li>
-              <li>
-                <a href="#alur" className="transition hover:text-blue-600">
-                  Alur Belajar
-                </a>
-              </li>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-slate-600">
+              {footerLinks.map((link) => (
+                <li key={link.label}>
+                  <Link to={link.to} className="transition hover:text-blue-600">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Informasi */}
           <div>
             <h3 className="mb-4 font-heading text-lg font-bold text-slate-900">
               LiterAction

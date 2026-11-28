@@ -1,6 +1,6 @@
-
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { Link } from "react-router-dom";
 
 const benefits = [
   {
@@ -32,6 +32,7 @@ const benefits = [
 const pillars = [
   {
     image: "/images/pillar-digital-skills.jpg",
+    id: "skills",
     number: "01",
     title: "Digital Skills",
     description:
@@ -39,6 +40,7 @@ const pillars = [
   },
   {
     image: "/images/pillar-digital-culture.jpg",
+    id: "culture",
     number: "02",
     title: "Digital Culture",
     description:
@@ -46,6 +48,7 @@ const pillars = [
   },
   {
     image: "/images/pillar-digital-ethics.jpg",
+    id: "ethics",
     number: "03",
     title: "Digital Ethics",
     description:
@@ -53,31 +56,11 @@ const pillars = [
   },
   {
     image: "/images/pillar-digital-safety.jpg",
+    id: "safety",
     number: "04",
     title: "Digital Safety",
     description:
       "Menjaga keamanan diri, data, dan privasi ketika menggunakan teknologi.",
-  },
-];
-
-const learningSteps = [
-  {
-    image: "/images/step-materi.webp",
-    number: "01",
-    title: "Pelajari Materi",
-    description: "Kenali konsep dasar literasi digital melalui materi interaktif.",
-  },
-  {
-    image: "/images/step-investigasi.webp",
-    number: "02",
-    title: "Investigasi Kasus",
-    description: "Analisis berbagai kasus dan temukan informasi yang relevan.",
-  },
-  {
-    image: "/images/step-latihan.webp",
-    number: "03",
-    title: "Uji Pemahaman",
-    description: "Kerjakan latihan untuk mengukur pemahamanmu.",
   },
 ];
 
@@ -128,12 +111,12 @@ function LandingPage() {
               </p>
 
               <div className="mt-8 flex flex-wrap gap-4">
-                <a
-                  href="/register"
+                <Link
+                  to="/register"
                   className="rounded-full bg-blue-600 px-7 py-3 font-heading font-bold !text-white shadow-lg shadow-blue-200 transition hover:-translate-y-1 hover:bg-blue-700"
                 >
                   Mulai Belajar →
-                </a>
+                </Link>
 
                 <a
                   href="#tentang"
@@ -191,13 +174,13 @@ function LandingPage() {
               </p>
 
               
-<a
-  href="#pilar"
+<Link
+  to="/artikel"
   style={{ color: "#ffffff" }}
   className="mt-6 inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 font-heading text-sm font-bold transition hover:bg-blue-700"
 >
   Baca Artikel <span>›</span>
-</a>
+</Link>
 
             </div>
           </div>
@@ -268,7 +251,8 @@ function LandingPage() {
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 
       {pillars.map((item) => (
-        <article
+        <Link
+          to={`/modul?pilar=${item.id}`}
           key={item.number}
           className="group flex flex-col gap-4 rounded-[20px] border border-sky-100 bg-white p-3 transition duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg sm:flex-row sm:items-stretch sm:gap-4"
         >
@@ -308,7 +292,7 @@ function LandingPage() {
             </div>
 
           </div>
-        </article>
+        </Link>
       ))}
 
     </div>
@@ -509,12 +493,12 @@ function LandingPage() {
               lebih kritis, bijak, dan bertanggung jawab.
             </p>
 
-            <a
-              href="/register"
+            <Link
+              to="/register"
               className="mt-8 inline-flex rounded-full bg-white px-8 py-3 font-heading font-bold text-blue-700 shadow-md transition hover:-translate-y-1 hover:bg-blue-50"
             >
               Daftar Sekarang
-            </a>
+            </Link>
           </div>
         </section>
       </main>
