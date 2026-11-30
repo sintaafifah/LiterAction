@@ -1,3 +1,4 @@
+import MainLayout from "../layouts/MainLayout";
 import { cloneElement } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { getPillar, hasActivity, resolveTopic } from "../data/topics";
@@ -10,7 +11,8 @@ const ACTIVITY_LABEL = {
 
 function Notice({ title, text, to, label }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f5f9ff] p-5">
+    <MainLayout className="bg-[#f5f9ff]">
+    <div className="flex min-h-[55vh] items-center justify-center p-5">
       <div className="max-w-md rounded-2xl border border-sky-100 bg-white p-8 text-center shadow-sm">
         <h1 className="text-xl font-bold text-slate-800">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-500">{text}</p>
@@ -22,6 +24,7 @@ function Notice({ title, text, to, label }) {
         </Link>
       </div>
     </div>
+    </MainLayout>
   );
 }
 

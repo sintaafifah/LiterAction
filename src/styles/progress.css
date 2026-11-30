@@ -1,5 +1,5 @@
 .lt-progress { color: #334155; font-family: Roboto, sans-serif; }
-.lt-progress h2, .lt-progress h3 { font-family: Jost, sans-serif; }
+.lt-progress h2, .lt-progress h3 { font-family: var(--font-heading); }
 .lt-progress section { border-color: #dbe5ef; border-radius: 14px; }
 .lt-progress a, .lt-progress button { transition: background-color .15s, border-color .15s; }
 .lt-progress a:focus-visible, .lt-progress button:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }

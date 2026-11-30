@@ -4,6 +4,7 @@ import LearnShell from '../components/LearnShell';
 import { PILLARS, TOPICS, getPillar, getTopic, isAvailable } from '../data/topics';
 import { getLast, getRecords, resetAll } from '../utils/progressStore';
 import '../styles/progress.css';
+import { getMaterialSteps } from '../data/topicContent';
 import { PASS_SCORE, overallProgress, pillarProgress, topicStatus } from '../utils/rules';
 
 const formatDate = (value) =>
@@ -16,7 +17,7 @@ const formatDate = (value) =>
   });
 
 const feedbackFor = (pct) =>
-  pct >= 80
+  pct >= PASS_SCORE
     ? 'Hebat! Kamu sudah memahami materi dengan baik. Pertahankan!'
     : pct >= PASS_SCORE - 15
       ? 'Bagus! Masih ada beberapa hal yang perlu kamu pelajari kembali.'
@@ -90,9 +91,9 @@ export default function ProgressPage() {
 
   // Lencana sama seperti di prototipe: Pembaca, Penyelidik, Lulus Latihan.
   const badges = [
-    { name: 'Pembaca', icon: '01', got: materiDone > 0 },
-    { name: 'Penyelidik', icon: '02', got: investigasiDone > 0 },
-    { name: 'Lulus Latihan', icon: '03', got: passedTopics > 0 },
+    { name: 'Pembaca', got: materiDone > 0 },
+    { name: 'Penyelidik', got: investigasiDone > 0 },
+    { name: 'Lulus Latihan', got: passedTopics > 0 },
   ];
   const badgeCount = badges.filter((b) => b.got).length;
 
@@ -102,6 +103,18 @@ export default function ProgressPage() {
   const resumeStatus = resumeTopic
     ? topicStatus(records[resumeTopic.slug], resumeTopic.has)
     : null;
+  const resumeRecord = resumeTopic ? records[resumeTopic.slug] || {} : {};
+  const lastActivity = last?.act === 'kasus' ? 'investigasi' : last?.act;
+  const nextActivity = resumeTopic && [lastActivity, 'materi', 'investigasi', 'kuis']
+    .find((kind) => resumeTopic.has[kind] && !resumeStatus.done[kind]);
+  let resumeTo = resumeTopic ? `/modul/${resumeTopic.slug}` : '/modul';
+  if (nextActivity === 'materi') {
+    const steps = getMaterialSteps(resumeTopic);
+    const index = steps.findIndex((_, i) => !(resumeRecord.m?.parts || []).includes(i));
+    resumeTo += `/materi/${index < 0 ? 1 : index + 1}`;
+  } else if (nextActivity) {
+    resumeTo += `/${nextActivity}`;
+  }
   const ACTIVITY_NAME = { topic: 'Topik', materi: 'Materi', kasus: 'Investigasi Kasus', kuis: 'Latihan Soal' };
 
   const handleReset = () => {
@@ -213,10 +226,10 @@ export default function ProgressPage() {
               </div>
             </div>
             <Link
-              to={`/modul/${resumeTopic.slug}`}
+              to={resumeTo}
               className="rounded-xl bg-blue-600 px-5 py-3 text-center text-sm font-semibold !text-white hover:bg-blue-700"
             >
-              {resumeStatus.finished ? (resumeStatus.state === 'done' ? 'Tinjau' : 'Lanjutkan') : 'Mulai'} →
+              {resumeStatus.state === 'done' ? 'Tinjau' : resumeStatus.state === 'prog' ? 'Lanjutkan' : 'Mulai'} →
             </Link>
           </div>
         </section>
@@ -228,7 +241,7 @@ export default function ProgressPage() {
           <span className="font-bold text-blue-700">{overall.pct}%</span>
         </div>
         <p className="mt-1 text-sm text-slate-500">
-          Kamu sudah menyelesaikan {overall.done} dari {overall.total} topik.
+          Kamu sudah menyelesaikan {overall.done} dari {overall.total} topik tersedia.
         </p>
         <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100">
           <div
@@ -257,7 +270,7 @@ export default function ProgressPage() {
                 />
               </div>
               <p className="mt-2 text-xs text-slate-500">
-                {byPillar[i].done} dari {byPillar[i].total} topik selesai
+                {byPillar[i].done} dari {byPillar[i].total} topik tersedia selesai
               </p>
             </Link>
           ))}
@@ -267,7 +280,7 @@ export default function ProgressPage() {
       <section className="mt-6 rounded-2xl border border-sky-100 bg-white p-6 ">
         <h2 className="text-lg font-bold text-slate-800">Status per Topik</h2>
         <p className="mt-1 text-sm text-slate-500">
-          Daftar ini menampilkan topik yang tersedia. Progres keseluruhan mencakup semua topik, termasuk yang segera hadir.
+          Daftar ini menampilkan topik yang tersedia. Progres keseluruhan dihitung dari topik yang sudah tersedia.
         </p>
 
         <div className="mt-4 divide-y divide-slate-100">

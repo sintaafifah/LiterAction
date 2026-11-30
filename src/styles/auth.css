@@ -13,5 +13,5 @@
 .lt-auth-note { font-size:13px; line-height:1.6; color:#475569; background:#f1f6fc; border:1px solid #dbe5ef; border-radius:8px; padding:10px 12px; margin-bottom:18px; }
 .lt-auth-note a { color:#1d4ed8; text-decoration:underline; }
 .lt-auth-message { font-size:13px; color:#334155; margin-bottom:14px; }
-@media(max-width:767px) { .lt-auth-grid { grid-template-columns:1fr; gap:0; padding:24px 16px; } .lt-auth-intro { display:none; } .lt-auth-card { padding:24px; } }
+@media(max-width:767px) { .lt-auth-grid { grid-template-columns:minmax(0,1fr); gap:0; padding:24px 16px; justify-items:center; } .lt-auth-intro { display:none; } .lt-auth-card { padding:24px; } }
 @media(max-width:360px) { .lt-auth-card { padding:18px; } }

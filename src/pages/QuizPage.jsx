@@ -19,7 +19,7 @@ function QuizSession({ topic }) {
   const pillar = getPillar(topic.pillar);
   const questions = getQuiz(topic.slug);
 
-  const [current, setCurrent] = useState(() => Math.min(Math.max(0, Number(getRecord(topic.slug).quizDraft?.current) || 0), Math.max(0, questions.length - 1)));
+  const [current, setCurrent] = useState(() => Math.min(Math.max(0, Math.trunc(Number(getRecord(topic.slug).quizDraft?.current) || 0)), Math.max(0, questions.length - 1)));
   const [answers, setAnswers] = useState(() => getRecord(topic.slug).quizDraft?.answers || {});
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
@@ -64,8 +64,9 @@ function QuizSession({ topic }) {
 
   const isAnswered = (x) => {
     const a = answers[x.id];
-    if (isRefl(x)) return (a || '').trim() !== '';
-    return Array.isArray(a) ? a.length > 0 : a !== undefined;
+    if (isRefl(x)) return typeof a === 'string' && a.trim() !== '';
+    const valid = (i) => Number.isInteger(i) && i >= 0 && i < x.options.length;
+    return isMulti(x) ? Array.isArray(a) && a.length > 0 && a.every(valid) : valid(a);
   };
   const answeredCount = questions.filter(isAnswered).length;
   const unanswered = graded.filter((x) => !isAnswered(x));
@@ -92,7 +93,8 @@ function QuizSession({ topic }) {
     if (sending) return;
     setSending(true);
     const reflectionQ = questions.find(isRefl);
-    const reflection = reflectionQ ? (answers[reflectionQ.id] || '').trim() : '';
+    const rawReflection = reflectionQ ? answers[reflectionQ.id] : '';
+    const reflection = typeof rawReflection === 'string' ? rawReflection.trim() : '';
     setError('');
     try {
       const attempt = await submitQuiz(topic.slug, questions, answers, reflection);
@@ -240,7 +242,7 @@ function QuizSession({ topic }) {
                 ? `Masih ada ${unanswered.length} soal belum dijawab (nomor ${unanswered
                     .map((x) => questions.indexOf(x) + 1)
                     .join(', ')}). Soal kosong dihitung salah.`
-                : 'Semua soal sudah dijawab.'}{' '}
+                : 'Semua soal yang dinilai sudah dijawab.'}{' '}
               Setelah dikirim, jawaban tidak bisa diubah, tetapi kamu bisa mencoba lagi.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -250,7 +252,7 @@ function QuizSession({ topic }) {
                 disabled={sending}
                 className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                Ya, kirim
+                {sending ? 'Menyimpan...' : 'Ya, kirim'}
               </button>
               <button
                 type="button"

@@ -109,8 +109,8 @@ function ArtikelPage() {
               pemahamanmu.
             </p>
             <Link
-              to="/modul/phishing"
-              className="mt-8 inline-flex rounded-full bg-white px-8 py-3 font-heading font-bold !text-blue-700  transition  hover:bg-blue-50"
+              to="/modul"
+              className="mt-8 inline-flex rounded-full bg-white px-8 py-3 font-ui font-bold !text-blue-700  transition  hover:bg-blue-50"
             >
               Mulai Belajar
             </Link>

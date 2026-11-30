@@ -1,6 +1,7 @@
 /* Scoped quiz and review styles */
 .lt-quiz { font-family: Roboto, sans-serif; color: #334155; }
-.lt-quiz h2, .lt-quiz h3, .lt-quiz button { font-family: Jost, sans-serif; }
+.lt-quiz h2, .lt-quiz h3 { font-family: var(--font-heading); }
+.lt-quiz button { font-family: var(--font-ui); }
 .lt-quiz h2, .lt-quiz h3 { font-weight: 600; }
 .lt-quiz button, .lt-quiz a, .lt-quiz textarea { transition: background-color .15s, border-color .15s; }
 .lt-quiz button:focus-visible, .lt-quiz a:focus-visible, .lt-quiz textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }

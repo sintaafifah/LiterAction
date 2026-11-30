@@ -20,7 +20,7 @@ function DetailArtikelPage() {
           </p>
           <Link
             to="/artikel"
-            className="mt-6 inline-flex rounded-full bg-blue-600 px-6 py-3 font-heading text-sm font-bold !text-white hover:bg-blue-700"
+            className="mt-6 inline-flex rounded-full bg-blue-600 px-6 py-3 font-ui text-sm font-bold !text-white hover:bg-blue-700"
           >
             Lihat semua artikel
           </Link>
@@ -47,9 +47,9 @@ function DetailArtikelPage() {
           <article>
             <div className="relative mb-6 overflow-hidden rounded-[22px] bg-sky-50">
               <img
-                src={PILLAR_COVER[article.pillar]}
+                src={article.cover || PILLAR_COVER[article.pillar]}
                 alt=""
-                className="h-56 w-full object-cover"
+                className="aspect-[16/9] w-full object-contain"
               />
               <span
                 className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold "
@@ -68,7 +68,7 @@ function DetailArtikelPage() {
             </h1>
             <p className="mt-4 text-lg leading-relaxed text-slate-600">{article.excerpt}</p>
 
-            <div className="mt-8 space-y-5 text-base leading-relaxed text-slate-700">
+            <div className="mt-8 space-y-5 text-base leading-[1.8] text-slate-700">
               {article.body.map((block, i) => {
                 if (block.type === "h") {
                   return (
@@ -100,7 +100,7 @@ function DetailArtikelPage() {
             {related.map((item) => <ArticleCard key={item.slug} item={item} />)}
           </div>
           <p className="mt-6">
-            <Link to="/artikel" className="font-heading text-sm font-bold text-blue-600">
+            <Link to="/artikel" className="font-ui text-sm font-bold text-blue-600">
               Lihat semua artikel →
             </Link>
           </p>

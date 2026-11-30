@@ -14,7 +14,7 @@ export default function QuizResultPage({ topic }) {
   const record = getRecord(topic.slug);
   const attempt = record.a.find((x) => String(x.id) === String(attemptId)) || null;
   const questions = getQuiz(topic.slug);
-  const gradedTotal = questions.filter((q) => q.type !== 'refl').length;
+  
   const pillar = getPillar(topic.pillar);
 
   if (!attempt) {
@@ -37,6 +37,7 @@ export default function QuizResultPage({ topic }) {
   }
 
   const { score, answers } = attempt;
+  const gradedTotal = score.correct + score.wrong;
   const okById = Object.fromEntries(score.items.map((item) => [item.id, item.ok]));
   const bestScore = Math.max(...record.a.map((x) => x.score.pct));
   const previousAttempt = record.a.find((x) => x.n === attempt.n - 1);
@@ -81,8 +82,8 @@ export default function QuizResultPage({ topic }) {
             <span>Nilai tertinggi: {bestScore}%</span>
             {diff !== null && (
               <span>
-                Dibanding percobaan sebelumnya: {diff > 0 ? '+' : ''}
-                {diff}%
+                Perubahan dari percobaan sebelumnya: {diff > 0 ? '+' : ''}
+                {diff} poin persentase
               </span>
             )}
           </div>
@@ -97,7 +98,7 @@ export default function QuizResultPage({ topic }) {
               </ul>
               {topic.has.materi && (
                 <Link
-                  to={`/modul/${topic.slug}`}
+                  to={`/modul/${topic.slug}/materi/1`}
                   className="mt-3 inline-block text-sm font-bold text-amber-800 underline"
                 >
                   Buka kembali materi →
@@ -178,7 +179,7 @@ export default function QuizResultPage({ topic }) {
                         </span>
                         <span className="flex-1 text-slate-700">{option}</span>
                         {right && picked && (
-                          <span className="text-xs font-bold text-green-700">Jawabanmu benar</span>
+                          <span className="text-xs font-bold text-green-700">Pilihan benar</span>
                         )}
                         {right && !picked && (
                           <span className="text-xs font-bold text-green-700">Jawaban benar</span>

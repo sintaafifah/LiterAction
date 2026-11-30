@@ -107,12 +107,17 @@ function MaterialReader({ topic }) {
   const valid = Number.isInteger(index) && index >= 0 && index < total;
   const isLast = index === total - 1;
 
+  const [storageError, setStorageError] = useState('');
   const [readParts, setReadParts] = useState(() => getMaterialParts(topic.slug));
   const [reflection, setReflection] = useState(() => getRecord(topic.slug).m?.refl || '');
 
   useEffect(() => {
     touch(topic.slug, 'materi');
   }, [topic.slug]);
+
+  useEffect(() => {
+    if (valid) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [index, valid]);
 
   if (!valid) return <Navigate to={`/modul/${topic.slug}/materi/1`} replace />;
 
@@ -127,9 +132,14 @@ function MaterialReader({ topic }) {
   const goTo = (i) => navigate(`/modul/${topic.slug}/materi/${i + 1}`);
 
   const handleNext = () => {
+    setStorageError('');
     if (!isLast) {
       // Bagian terakhir (refleksi) tidak dicatat di sini agar topik baru selesai setelah refleksi dikirim.
       const record = completeMaterialPart(topic.slug, index, total);
+      if (!getMaterialParts(topic.slug).includes(index)) {
+        setStorageError('Progres belum tersimpan. Periksa penyimpanan browser, lalu coba lagi.');
+        return;
+      }
       setReadParts(record.m?.parts || []);
       goTo(index + 1);
       return;
@@ -137,6 +147,10 @@ function MaterialReader({ topic }) {
     if (!reflectionOk || missing !== -1) return;
     saveReflection(topic.slug, reflection.trim());
     completeMaterial(topic.slug, total, Boolean(content.refl));
+    if (!getRecord(topic.slug).m?.done || getRecord(topic.slug).m?.refl !== reflection.trim()) {
+      setStorageError('Materi belum berhasil disimpan. Silakan coba lagi.');
+      return;
+    }
     navigate(`/modul/${topic.slug}`);
   };
 
@@ -187,14 +201,14 @@ function MaterialReader({ topic }) {
                 >
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] ${
-                      done && !current
+                      done
                         ? 'border-emerald-500 bg-emerald-500 text-white'
                         : current
                           ? 'border-sky-500'
                           : 'border-slate-300'
                     }`}
                   >
-                    {done && !current ? '✓' : ''}
+                    {done ? '✓' : ''}
                   </span>
                   <span className="min-w-0 flex-1">
                     {j + 1}. {label}
@@ -244,7 +258,7 @@ function MaterialReader({ topic }) {
                 className="mt-3 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
               />
               <p className={`mt-1 text-xs ${reflectionOk ? 'text-emerald-600' : 'text-slate-400'}`}>
-                {reflectionOk ? 'Siap.' : `Tulis sedikit lagi (minimal ${MIN_REFLECTION} karakter).`}
+                {reflection.trim().length} karakter · {reflectionOk ? 'Refleksi memenuhi syarat.' : `Minimal ${MIN_REFLECTION} karakter.`}
               </p>
             </div>
           )}
@@ -252,6 +266,7 @@ function MaterialReader({ topic }) {
           {isLast && missing !== -1 && <p className="lt-material-notice">Selesaikan bagian sebelumnya terlebih dahulu. <button type="button" onClick={() => goTo(missing)}>Buka bagian yang belum selesai</button>.</p>}
           <hr className="my-6 border-slate-100" />
 
+          {storageError && <p role="alert" className="mb-4 text-sm text-red-700">{storageError}</p>}
           <div className="lt-material-actions">
             <button
               type="button"

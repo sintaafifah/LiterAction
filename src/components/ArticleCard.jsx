@@ -11,10 +11,10 @@ export default function ArticleCard({ item, className = "" }) {
     >
       <div className="relative h-40 overflow-hidden bg-sky-50">
         <img
-          src={PILLAR_COVER[item.pillar]}
+          src={item.cover || PILLAR_COVER[item.pillar]}
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+          className="h-full w-full object-cover "
         />
         <span
           className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[11px] font-bold "
@@ -30,7 +30,7 @@ export default function ArticleCard({ item, className = "" }) {
           {item.title}
         </h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{item.excerpt}</p>
-        <span className="mt-4 font-heading text-sm font-bold text-blue-600">Baca artikel ›</span>
+        <span className="mt-4 font-ui text-sm font-bold text-blue-600">Baca artikel ›</span>
       </div>
     </Link>
   );

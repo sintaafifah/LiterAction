@@ -1,4 +1,4 @@
- .topic-reference{--soft:#dff1fc;--b7:#1d4ed8;--blue:#2563eb;--line:#cfe6f7;--mut:#52627a;--ink:#0f172a;--ok:#047857;max-width:1080px;margin:auto;padding:0 20px 56px;box-sizing:content-box;font:400 16px/1.7 Roboto,Arial,sans-serif;color:var(--ink)}
+ .topic-reference{--soft:#dff1fc;--b7:#1d4ed8;--blue:#2563eb;--line:#cfe6f7;--mut:#52627a;--ink:#0f172a;--ok:#047857;max-width:1080px;margin:auto;padding:0 20px 56px;box-sizing:border-box;width:100%;font:400 16px/1.7 Roboto,Arial,sans-serif;color:var(--ink)}
 .topic-reference h1{font-family:Roboto,Arial,sans-serif;font-weight:700;line-height:1.15;letter-spacing:-.025em}
 .topic-reference .chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 12px;border-radius:999px;background:var(--soft);color:var(--b7);align-self:flex-start}
 .topic-reference .chip.ok{background:#d1fae5;color:var(--ok)}
@@ -24,13 +24,13 @@
 .topic-reference .ttabs i{font-style:normal;font-size:12px;background:var(--soft);border-radius:999px;padding:1px 9px}
 .topic-reference .tfl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:18px 0 22px}
 .topic-reference .tfl label{font:700 14px "Jost",sans-serif;color:var(--mut);display:flex;gap:8px;align-items:center;margin:0}
-.topic-reference .tfl select{font:600 14px inherit;font-family:inherit;color:var(--ink);padding:8px 34px 8px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;min-height:40px;cursor:pointer}
+.topic-reference .tfl select{font:400 14px Roboto,Arial,sans-serif;color:var(--ink);padding:8px 34px 8px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;min-height:40px;cursor:pointer}
 .topic-reference .tn{margin-left:auto;color:var(--mut);font-size:14px}
-.topic-reference .tg3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.topic-reference .tg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 .topic-reference .tc{display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0;transition:transform .18s,border-color .18s,box-shadow .18s}
-.topic-reference .tc:hover{border-color:#93c5fd}
+.topic-reference a.tc:hover{border-color:#93c5fd}
 .topic-reference .ti{position:relative;display:block;aspect-ratio:16/9;overflow:hidden}
-.topic-reference .ti img{width:100%;height:100%;object-fit:cover;transform:scale(1.22)}
+.topic-reference .ti img{width:100%;height:100%;object-fit:cover;transform:none}
 .topic-reference .tl{position:absolute;left:0;right:0;bottom:0;color:#fff;font:700 13px "Jost",sans-serif;padding:5px 14px}
 .topic-reference .tb{display:flex;flex-direction:column;gap:8px;padding:14px 16px 18px;flex:1}
 .topic-reference .tb b{font-size:18px;line-height:1.3}

@@ -8,14 +8,9 @@ const navLinks = [
   { label: "Progres", to: "/progress" },
 ];
 
-const desktopClass = ({ isActive }) =>
-  `font-heading text-sm font-semibold transition hover:text-blue-600 ${
-    isActive ? "text-blue-600 bg-blue-50 rounded-lg px-3 py-2" : "text-slate-700 px-3 py-2"
-  }`;
-
-const mobileClass = ({ isActive }) =>
-  `font-heading text-sm font-semibold hover:text-blue-600 ${
-    isActive ? "text-blue-600 bg-blue-50 rounded-lg px-3 py-2" : "text-slate-700 px-3 py-2"
+const navClass = ({ isActive }) =>
+  `font-ui text-sm font-semibold transition hover:text-blue-600 ${
+    isActive ? "!text-blue-600 bg-blue-50 rounded-lg px-3 py-2" : "!text-slate-700 px-3 py-2"
   }`;
 
 function Navbar() {
@@ -23,7 +18,7 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b-2 border-sky-100 bg-white">
-      <nav className="mx-auto flex min-h-16 max-w-[1080px] items-center justify-between px-5 py-3">
+      <nav aria-label="Navigasi utama" className="mx-auto flex min-h-16 max-w-[1080px] items-center justify-between px-5 py-3">
         <Link to="/" onClick={() => setMenuOpen(false)} className="flex shrink-0 items-center gap-2">
           <img
             src="/images/literaction-logo.png"
@@ -32,9 +27,9 @@ function Navbar() {
           />
         </Link>
 
-        <div className="hidden items-center gap-7 md:flex">
+        <div className="hidden items-center gap-2 lg:gap-7 md:flex">
           {navLinks.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className={desktopClass}>
+            <NavLink key={link.to} to={link.to} end={link.end} className={navClass}>
               {link.label}
             </NavLink>
           ))}
@@ -43,14 +38,14 @@ function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             to="/login"
-            className="rounded-full border border-blue-600 px-5 py-2 font-heading text-sm font-bold text-blue-600 transition hover:bg-blue-50"
+            className="rounded-full border border-blue-600 px-5 py-2 font-ui text-sm font-bold !text-blue-600 transition hover:bg-blue-50"
           >
             Masuk
           </Link>
 
           <Link
             to="/register"
-            className="rounded-full bg-blue-600 px-5 py-2 font-heading text-sm font-bold !text-white  transition hover:bg-blue-700"
+            className="rounded-full bg-blue-600 px-5 py-2 font-ui text-sm font-bold !text-white transition hover:bg-blue-700"
           >
             Daftar
           </Link>
@@ -58,7 +53,7 @@ function Navbar() {
 
         <button
           type="button"
-          onClick={() => setMenuOpen(!menuOpen)}
+          onClick={() => setMenuOpen(open => !open)}
           aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
@@ -68,8 +63,7 @@ function Navbar() {
         </button>
       </nav>
 
-      {menuOpen && (
-        <div id="mobile-navigation" className="border-t border-sky-100 bg-white px-5 py-4  md:hidden">
+      <div id="mobile-navigation" className={`${menuOpen ? "block" : "hidden"} border-t border-sky-100 bg-white px-5 py-4 md:hidden`}>
           <div className="mx-auto flex max-w-[1080px] flex-col gap-4">
             {navLinks.map((link) => (
               <NavLink
@@ -77,7 +71,7 @@ function Navbar() {
                 to={link.to}
                 end={link.end}
                 onClick={() => setMenuOpen(false)}
-                className={mobileClass}
+                className={navClass}
               >
                 {link.label}
               </NavLink>
@@ -87,7 +81,7 @@ function Navbar() {
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="flex-1 rounded-full border border-blue-600 px-4 py-2 text-center font-heading text-sm font-bold text-blue-600"
+                className="flex-1 rounded-full border border-blue-600 px-4 py-2 text-center font-ui text-sm font-bold !text-blue-600"
               >
                 Masuk
               </Link>
@@ -95,14 +89,13 @@ function Navbar() {
               <Link
                 to="/register"
                 onClick={() => setMenuOpen(false)}
-                className="flex-1 rounded-full bg-blue-600 px-4 py-2 text-center font-heading text-sm font-bold text-white"
+                className="flex-1 rounded-full bg-blue-600 px-4 py-2 text-center font-ui text-sm font-bold !text-white"
               >
                 Daftar
               </Link>
             </div>
           </div>
         </div>
-      )}
     </header>
   );
 }

@@ -25,9 +25,10 @@ export const ARTICLES = [
       },
       {
         "type": "p",
-        "text": "Di Literaction, keempat kemampuan itu dilatih lewat empat pilar: Digital Skills, Digital Culture, Digital Ethics, dan Digital Safety. Setiap topik punya materi, investigasi kasus, dan latihan soal."
+        "text": "Di LiterAction, keempat kemampuan itu dilatih lewat empat pilar: Digital Skills, Digital Culture, Digital Ethics, dan Digital Safety. Aktivitas belajar mencakup materi, investigasi kasus, dan latihan soal sesuai ketersediaan topik."
       }
-    ]
+    ],
+    "cover": "/images/pillar-digital-skills.jpg"
   },
   {
     "slug": "mengenali-pesan-phishing-dalam-empat-langkah",
@@ -45,7 +46,7 @@ export const ARTICLES = [
         "items": [
           "Lihat pengirimnya. Apakah nomor atau alamatnya sesuai dengan layanan resmi?",
           "Perhatikan tekanan waktu. Kalimat seperti “akun diblokir dalam 10 menit” dipakai agar kamu panik.",
-          "Periksa tautannya. Domain sebenarnya ada di bagian paling kanan sebelum garis miring pertama.",
+          "Periksa nama host pada tautan. Waspadai domain tiruan, misalnya bank-contoh.com atau bank.contoh-asing.com. Jika ragu, buka aplikasi atau alamat resmi secara langsung.",
           "Jangan bagikan OTP, PIN, atau kata sandi. Verifikasi lewat aplikasi atau situs resmi yang kamu buka sendiri."
         ]
       },
@@ -53,7 +54,8 @@ export const ARTICLES = [
         "type": "p",
         "text": "Jika terlanjur memberi data, segera ganti kata sandi akun yang asli, aktifkan verifikasi dua langkah, dan hubungi layanan resmi."
       }
-    ]
+    ],
+    "cover": "/images/home-reference/detective.webp"
   },
   {
     "slug": "tiga-pertanyaan-sebelum-membagikan-data",
@@ -78,7 +80,8 @@ export const ARTICLES = [
         "type": "p",
         "text": "Di Indonesia, Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022) mengatur hak pemilik data, termasuk untuk mengetahui bagaimana datanya dipakai."
       }
-    ]
+    ],
+    "cover": "/images/home-reference/laptop.webp"
   },
   {
     "slug": "jejak-digital-apa-yang-internet-ketahui-tentangmu",
@@ -97,7 +100,10 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Jejak aktif: hal yang sengaja kamu bagikan, seperti unggahan, komentar, dan foto profil."
+        "items": [
+          "Jejak aktif: hal yang sengaja kamu bagikan, seperti unggahan, komentar, dan foto profil.",
+          "Jejak pasif: data yang terkumpul tanpa kamu sadari, seperti lokasi, riwayat pencarian, dan kebiasaan klik."
+        ]
       },
       {
         "type": "h",
@@ -113,9 +119,15 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Cari namamu sendiri di mesin pencari secara berkala."
+        "items": [
+          "Cari namamu sendiri di mesin pencari secara berkala.",
+          "Atur privasi akun media sosial dan batasi siapa yang bisa melihat unggahanmu.",
+          "Pikir dua kali sebelum mengunggah: apakah kamu nyaman jika ini dibaca orang tua, guru, atau atasan?",
+          "Hapus akun dan aplikasi lama yang sudah tidak dipakai."
+        ]
       }
-    ]
+    ],
+    "cover": "/images/home-reference/student.webp"
   },
   {
     "slug": "ai-dalam-kehidupan-sehari-hari-membantu-atau-menggantikan",
@@ -134,7 +146,11 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Menjelaskan konsep sulit dengan contoh yang lebih sederhana."
+        "items": [
+          "Menjelaskan konsep sulit dengan contoh yang lebih sederhana.",
+          "Memberi umpan balik awal pada tulisan atau latihan soal.",
+          "Merangkum bacaan panjang agar lebih mudah dipetakan."
+        ]
       },
       {
         "type": "h",
@@ -150,9 +166,15 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Anggap jawaban AI sebagai draf, bukan kebenaran final."
+        "items": [
+          "Anggap jawaban AI sebagai draf, bukan kebenaran final.",
+          "Cek fakta penting ke sumber tepercaya.",
+          "Kerjakan dulu dengan caramu sendiri, lalu pakai AI untuk memeriksa atau memperdalam.",
+          "Jangan memasukkan data pribadi ke dalam percakapan dengan AI."
+        ]
       }
-    ]
+    ],
+    "cover": "/images/home-reference/heroart.webp"
   },
   {
     "slug": "hoaks-atau-fakta-cara-cek-informasi-viral",
@@ -167,13 +189,20 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Baca isi, bukan hanya judul. Judul sering dibuat berlebihan agar diklik."
+        "items": [
+          "Baca isi, bukan hanya judul. Judul sering dibuat berlebihan agar diklik.",
+          "Cek sumbernya. Apakah media atau akun itu punya rekam jejak yang jelas?",
+          "Cari kabar yang sama di minimal dua sumber lain yang berbeda.",
+          "Periksa tanggal dan foto. Gambar lama sering dipakai ulang untuk peristiwa baru.",
+          "Gunakan situs pemeriksa fakta dan pencarian gambar terbalik bila masih ragu."
+        ]
       },
       {
         "type": "p",
         "text": "Jika belum yakin, lebih baik tidak membagikan. Satu orang yang berhenti menyebarkan hoaks sudah memutus satu mata rantai penyebarannya."
       }
-    ]
+    ],
+    "cover": "/images/home-reference/check.webp"
   },
   {
     "slug": "kata-sandi-kuat-tanpa-ribet",
@@ -188,13 +217,19 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Pakai frasa sandi yang panjang, misalnya empat kata acak yang mudah kamu bayangkan."
+        "items": [
+          "Pakai frasa sandi yang panjang, misalnya empat kata acak yang mudah kamu bayangkan.",
+          "Gunakan kata sandi berbeda untuk setiap akun penting.",
+          "Simpan di pengelola kata sandi agar tidak perlu menghafal semuanya.",
+          "Aktifkan verifikasi dua langkah, terutama untuk email dan media sosial."
+        ]
       },
       {
         "type": "p",
         "text": "Jangan pernah membagikan kata sandi atau kode OTP kepada siapa pun, termasuk orang yang mengaku dari layanan resmi."
       }
-    ]
+    ],
+    "cover": "/images/home-reference/shield.webp"
   },
   {
     "slug": "etika-berkomentar-santun-di-kolom-komentar",
@@ -213,13 +248,18 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Apakah ini benar dan bisa dipertanggungjawabkan?"
+        "items": [
+          "Apakah ini benar dan bisa dipertanggungjawabkan?",
+          "Apakah ini akan kukatakan langsung di depan orangnya?",
+          "Apakah ini membantu, atau hanya menyerang?"
+        ]
       },
       {
         "type": "p",
         "text": "Kamu boleh tidak setuju. Bedanya, kritik membahas gagasan dan memberi alasan, sedangkan serangan pribadi hanya menyakiti. Jika percakapan memanas, berhenti membalas juga merupakan pilihan yang dewasa."
       }
-    ]
+    ],
+    "cover": "/images/home-reference/team.webp"
   },
   {
     "slug": "cyberbullying-apa-yang-bisa-kamu-lakukan",
@@ -238,7 +278,11 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Jangan membalas. Simpan bukti berupa tangkapan layar beserta tanggalnya."
+        "items": [
+          "Jangan membalas. Simpan bukti berupa tangkapan layar beserta tanggalnya.",
+          "Blokir dan laporkan akun pelaku lewat fitur platform.",
+          "Ceritakan kepada orang dewasa tepercaya, seperti orang tua, guru, atau konselor."
+        ]
       },
       {
         "type": "h",
@@ -246,13 +290,18 @@ export const ARTICLES = [
       },
       {
         "type": "ul",
-        "items": "Jangan ikut menyebarkan atau memberi reaksi pada konten perundungan."
+        "items": [
+          "Jangan ikut menyebarkan atau memberi reaksi pada konten perundungan.",
+          "Dekati korban secara pribadi dan tawarkan dukungan.",
+          "Laporkan konten tersebut kepada pihak platform atau sekolah."
+        ]
       },
       {
         "type": "p",
         "text": "Kamu tidak sendirian, dan meminta bantuan bukan tanda kelemahan."
       }
-    ]
+    ],
+    "cover": "/images/home-reference/books.webp"
   }
 ];
 

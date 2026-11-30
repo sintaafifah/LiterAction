@@ -35,14 +35,14 @@ export function topicStatus(rec = {}, needs = { materi: true, investigasi: true,
   const latest = attempts.length ? attempts[attempts.length - 1].score.pct : null;
   return {
     done, required: required.length, finished,
-    state: required.length && finished === required.length ? 'done' : finished ? 'prog' : 'none',
+    state: required.length && finished === required.length ? 'done' : (finished || rec.m?.parts?.length || rec.m?.refl?.trim() || rec.caseDraft?.stage || rec.caseDraft?.seen?.length || Object.keys(rec.quizDraft?.answers || {}).length) ? 'prog' : 'none',
     best, latest, passed: best !== null && best >= PASS_SCORE,
   };
 }
 
 export function pillarProgress(pillars, topics, records) {
   return pillars.map((p) => {
-    const list = topics.filter((x) => x.pillar === p.id);
+    const list = topics.filter((x) => x.pillar === p.id && Object.values(x.has).some(Boolean));
     const done = list.filter((x) => topicStatus(records[x.slug], x.has).state === 'done').length;
     return { id: p.id, done, total: list.length, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
   });

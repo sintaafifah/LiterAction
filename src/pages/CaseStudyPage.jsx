@@ -6,9 +6,17 @@ import { getTopicContent } from '../data/topicContent';
 import { completeCase, getRecord, touch, saveCaseDraft } from '../utils/progressStore';
 
 import '../styles/investigation.css';
+import expandedCase from '../data/expandedCase';
 
-// Tahap: 0 Kronologi -> 1 Pemeriksaan Bukti -> 2 Analisis -> 3 Laporan Akhir
+// Tahap: kronologi, bukti, analisis, keputusan, laporan.
 
+
+function EvidenceText({ evidence }) {
+  return <div className="lt-evidence-text">
+    <p className="lt-evidence-meta">Sumber: {evidence.from}{evidence.time ? ` · Pukul ${evidence.time}` : ''}</p>
+    <ul>{evidence.lines.map((line, i) => <li key={i}>{line}</li>)}</ul>
+  </div>;
+}
 
 function scoreLabel(score) {
   if (score === 5) return 'Sangat Baik!';
@@ -23,21 +31,24 @@ export default function CaseStudyPage({ topic }) {
 
 function CaseStudyContent({ topic }) {
   const pillar = getPillar(topic.pillar);
-  const data = getTopicContent(topic).case;
+  const data = topic.slug === 'phishing' ? expandedCase : getTopicContent(topic).case;
 
+  const [storageError, setStorageError] = useState('');
   const [previous, setPrevious] = useState(() => getRecord(topic.slug).c || null);
-  const [draft] = useState(() => getRecord(topic.slug).caseDraft || {});
+  const [draft] = useState(() => getRecord(topic.slug).caseDraft?.revision === 4 ? getRecord(topic.slug).caseDraft : {});
   const [seen, setSeen] = useState(() => Array.isArray(draft.seen) ? draft.seen.filter(i => Number.isInteger(i) && i >= 0 && i < (data?.ev.length || 0)) : []);
   const [answers, setAnswers] = useState(() => (data?.q || []).map((q, i) => Number.isInteger(draft.answers?.[i]) && draft.answers[i] >= 0 && draft.answers[i] < q.o.length ? draft.answers[i] : null));
+  const [reflection, setReflection] = useState(() => draft.reflection || '');
   const [stage, setStage] = useState(() => {
     const allEvidence = data?.ev.every((_, i) => seen.includes(i));
-    if (draft.stage === 3 && previous?.done && allEvidence && answers.every(Number.isInteger)) return 3;
+    if (draft.stage === 4 && previous?.done && allEvidence && answers.every(Number.isInteger)) return 4;
+    if (draft.stage >= 3 && allEvidence && answers.slice(0, 8).every(Number.isInteger)) return 3;
     if (draft.stage >= 2 && allEvidence) return 2;
     return draft.stage >= 1 ? 1 : 0;
   });
   useEffect(() => {
-    if (data) saveCaseDraft(topic.slug, { stage, seen, answers });
-  }, [topic.slug, data, stage, seen, answers]);
+    if (data) saveCaseDraft(topic.slug, { revision: 4, stage, seen, answers, reflection });
+  }, [topic.slug, data, stage, seen, answers, reflection]);
 
   useEffect(() => {
     touch(topic.slug, 'kasus');
@@ -84,19 +95,28 @@ function CaseStudyContent({ topic }) {
 
   const finishAnalysis = () => {
     // Skor disimpan sebagai persen (0-100) agar sama dengan halaman Dashboard dan Progres.
-    if (!allSeen || answered !== questions.length) return;
+    if (!allSeen || answered !== questions.length || reflection.trim().length < 20) return;
     const result = completeCase(topic.slug, {
-      v: 2,
+      v: 4,
+      reflection,
       score: Math.round((correct / questions.length) * 100),
       correct,
       total: questions.length,
     });
-    setPrevious(result.c);
-    move(3);
+    const saved = getRecord(topic.slug).c;
+    if (!saved?.done || saved.at !== result.c.at || saved.score !== result.c.score) {
+      setStorageError('Hasil investigasi gagal disimpan. Periksa penyimpanan browser dan coba lagi.');
+      return;
+    }
+    setStorageError('');
+    setPrevious(saved);
+    move(4);
   };
 
   const restart = () => {
+    setStorageError('');
     setSeen([]);
+    setReflection('');
     setAnswers(questions.map(() => null));
     move(0);
   };
@@ -104,12 +124,12 @@ function CaseStudyContent({ topic }) {
   const progressPill = (
     <div className="shrink-0 rounded-xl border border-sky-100 bg-white px-4 py-3 ">
       <p className="text-xs font-semibold text-slate-500">
-        {answered} dari {questions.length} soal
+        {stage === 1 ? `${seen.length} dari ${data.ev.length} bukti` : `${answered} dari ${questions.length} soal`}
       </p>
       <div className="mt-2 h-1.5 w-36 overflow-hidden rounded-full bg-slate-100">
         <div
           className="h-full rounded-full bg-sky-500 transition-all"
-          style={{ width: `${(answered / questions.length) * 100}%` }}
+          style={{ width: `${stage === 1 ? (seen.length / data.ev.length) * 100 : (answered / questions.length) * 100}%` }}
         />
       </div>
     </div>
@@ -128,7 +148,7 @@ function CaseStudyContent({ topic }) {
         <h2 className="mt-2 text-2xl font-bold text-slate-900">{title}</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">{sub}</p>
       </div>
-      {stage < 3 && progressPill}
+      {stage > 0 && stage < 4 && progressPill}
     </div>
   );
 
@@ -164,8 +184,9 @@ function CaseStudyContent({ topic }) {
       </nav>
 
       <div className="lt-case mx-auto max-w-4xl">
+        {storageError && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{storageError}</p>}
         <ol className="lt-case-steps" aria-label="Tahapan investigasi">
-          {["Kronologi", "Pemeriksaan bukti", "Analisis", "Laporan akhir"].map((label, i) => <li key={label} aria-current={stage === i ? "step" : undefined} className={stage === i ? "current" : stage > i ? "completed" : ""}>{i + 1}. {label}</li>)}
+          {["Kronologi", "Pemeriksaan bukti", "Analisis", "Keputusan", "Laporan akhir"].map((label, i) => <li key={label} aria-current={stage === i ? "step" : undefined} className={stage === i ? "current" : stage > i ? "completed" : ""}>{i + 1}. {label}</li>)}
         </ol>
         {stage === 0 && (
           <>
@@ -186,7 +207,10 @@ function CaseStudyContent({ topic }) {
 
             <section className="mt-6 rounded-xl border border-sky-100 bg-white p-6 ">
               <h3 className="text-lg font-bold text-slate-800">Kronologi Kasus</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-600">{data.story}</p>
+              <div className="lt-story">{data.story.split("\n\n").map((part, i) => {
+                const [heading, ...body] = part.split("\n");
+                return <div className="lt-story-part" key={i}><h4>{heading}</h4><p>{body.join("\n") || heading}</p></div>;
+              })}</div>
             </section>
 
             <div className="mt-6 flex justify-end">
@@ -202,10 +226,11 @@ function CaseStudyContent({ topic }) {
             {header(
               'Pemeriksaan Bukti',
               'Periksa setiap bukti berikut dengan cermat. Tandai bukti yang sudah kamu baca, lalu gunakan informasinya untuk menjawab pertanyaan pada tahap analisis.',
-              'Langkah 1 dari 3'
+              'Langkah 2 dari 5'
             )}
 
-            <div className="grid gap-4 md:grid-cols-3">
+            {topic.slug === 'phishing' && <aside className="lt-terms"><strong>Istilah dalam kasus</strong><p>PIN: angka rahasia akun. OTP: kode verifikasi sekali pakai. Domain: alamat utama situs. HTTPS: koneksi terenkripsi antara browser dan situs. Sesi: periode akses akun setelah masuk.</p></aside>}
+            <div className="grid gap-4">
               {data.ev.map((e, i) => {
                 const isSeen = seen.includes(i);
                 return (
@@ -227,21 +252,10 @@ function CaseStudyContent({ topic }) {
                       </span>
                     </header>
                     <h3 className="mt-3 font-bold text-slate-800">{e.t}</h3>
-                    <div className="mt-3 flex-1 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-600">
-                      <p className="text-xs font-semibold text-slate-400">{e.from}</p>
-                      <p className="mt-1">
-                        <b>{e.lines[0]}</b>
-                        {e.lines.slice(1).map((line) => (
-                          <span key={line}>
-                            <br />
-                            {line}
-                          </span>
-                        ))}
-                      </p>
-                      {e.time && <p className="mt-2 text-right text-xs text-slate-400">{e.time}</p>}
-                    </div>
+                    <EvidenceText evidence={e} />
                     <button
                       type="button"
+                      aria-pressed={isSeen}
                       onClick={() => toggleSeen(i)}
                       className="mt-4 rounded-xl border border-sky-200 px-4 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50"
                     >
@@ -260,22 +274,22 @@ function CaseStudyContent({ topic }) {
             </div>
             {!allSeen && (
               <p className="mt-2 text-right text-xs text-slate-400">
-                Tandai ketiga bukti untuk melanjutkan.
+                Tandai semua bukti untuk melanjutkan.
               </p>
             )}
           </>
         )}
 
-        {stage === 2 && (
+        {(stage === 2 || stage === 3) && (
           <>
             {header(
-              'Analisis dan Keputusan',
-              `Jawab ${questions.length} pertanyaan berikut berdasarkan kronologi kasus dan bukti yang telah kamu periksa.`,
-              'Langkah 2 dari 3'
+              stage === 2 ? 'Analisis Kasus' : 'Pengambilan Keputusan',
+              stage === 2 ? "Baca bukti yang disertakan pada setiap soal, lalu pilih kesimpulan yang paling didukung informasi. Tidak perlu kembali ke tahap sebelumnya." : "Baca situasi dan bukti pada setiap soal. Pilih tindakan yang paling tepat, lalu tuliskan kesimpulanmu.",
+              stage === 2 ? 'Langkah 3 dari 5' : 'Langkah 4 dari 5'
             )}
 
             <div className="space-y-5">
-              {questions.map((q, qi) => (
+              {questions.map((q, qi) => (stage === 2 ? qi < 8 : qi >= 8) && (
                 <fieldset key={q.q} className="rounded-xl border border-sky-100 bg-white p-5 ">
                   <legend className="sr-only">Pertanyaan {qi + 1}</legend>
                   <p className="flex gap-3 font-semibold text-slate-800">
@@ -284,6 +298,13 @@ function CaseStudyContent({ topic }) {
                     </span>
                     {q.q}
                   </p>
+                  {q.evidence?.length > 0 && <div className="lt-question-evidence">
+                    <h4>Baca bukti berikut sebelum menjawab</h4>
+                    {q.evidence.map(index => <div className="lt-reference" key={index}>
+                      <strong>{data.ev[index].k} — {data.ev[index].t}</strong>
+                      <EvidenceText evidence={data.ev[index]} />
+                    </div>)}
+                  </div>}
                   <div className="mt-4 space-y-2" role="group" aria-label={`Pilihan jawaban ${qi + 1}`}>
                     {q.o.map((option, oi) => {
                       const picked = answers[qi] === oi;
@@ -313,24 +334,26 @@ function CaseStudyContent({ topic }) {
               ))}
             </div>
 
+            <p className="lt-stage-note">{stage === 2 ? `${answers.slice(0, 8).filter(Number.isInteger).length} dari 8 soal analisis dijawab.` : `${answers.slice(8).filter(Number.isInteger).length} dari ${questions.length - 8} soal keputusan dijawab.`}</p>
+            {stage === 3 && <section className="mt-6 rounded-xl border border-sky-100 bg-white p-5"><label htmlFor="case-reflection" className="font-semibold">Kesimpulan investigasi</label><p className="mt-2 text-sm">Tuliskan dengan bahasamu sendiri: apa yang kemungkinan terjadi, bukti apa yang mendukungnya, apa yang belum diketahui, dan apa yang sebaiknya dilakukan Rina. Minimal 20 karakter; tidak dinilai otomatis.</p><textarea id="case-reflection" rows={5} className="mt-3 w-full rounded-lg border border-slate-300 p-3" value={reflection} onChange={e => setReflection(e.target.value)} /></section>}
             <div className="mt-6 flex items-center justify-between gap-3">
               {backButton}
               <button
                 type="button"
-                onClick={finishAnalysis}
-                disabled={answered < questions.length}
+                onClick={stage === 2 ? () => move(3) : finishAnalysis}
+                disabled={!allSeen || (stage === 2 ? !answers.slice(0, 8).every(Number.isInteger) : answered < questions.length || reflection.trim().length < 20)}
                 className={primary}
               >
-                Selesaikan Analisis →
+                {stage === 2 ? "Lanjut ke Keputusan →" : "Selesaikan Investigasi →"}
               </button>
             </div>
           </>
         )}
 
-        {stage === 3 && (
+        {stage === 4 && (
           <>
             <div className="mb-6">
-              <p className="text-xs font-bold uppercase tracking-wide text-sky-600">Langkah 3 dari 3</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-sky-600">Langkah 5 dari 5</p>
               <h2 className="mt-2 text-2xl font-bold text-slate-900">Laporan Akhir Investigasi</h2>
               <p className="mt-2 text-sm text-slate-500">
                 Berikut adalah hasil penyelidikanmu terhadap kasus {data.name}.
@@ -356,10 +379,10 @@ function CaseStudyContent({ topic }) {
                 </p>
                 <span
                   className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
-                    correct >= 4 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                    correct / questions.length >= 0.8 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
                   }`}
                 >
-                  {scoreLabel(correct)}
+                  {scoreLabel(correct / questions.length * 5)}
                 </span>
               </div>
             </div>
@@ -389,17 +412,17 @@ function CaseStudyContent({ topic }) {
               </section>
             </div>
 
-            {correct < questions.length && (
+            {questions.length > 0 && (
               <section className="mt-5 rounded-xl border border-sky-100 bg-white p-6 ">
                 <h3 className="font-bold text-slate-800">Tinjau Jawabanmu</h3>
                 <div className="mt-3 divide-y divide-slate-100">
                   {questions.map((q, qi) =>
-                    answers[qi] === q.ok ? null : (
+                    (
                       <div key={q.q} className="py-3 text-sm">
                         <p className="font-semibold text-slate-800">
                           {qi + 1}. {q.q}
                         </p>
-                        <p className="mt-1 text-red-600">Jawabanmu: {q.o[answers[qi]]}</p>
+                        <p className="mt-1 text-slate-700">Jawabanmu: {q.o[answers[qi]]}</p>
                         <p className="text-emerald-700">Jawaban tepat: {q.o[q.ok]}</p>
                         <p className="mt-1 text-slate-500">{q.why}</p>
                       </div>

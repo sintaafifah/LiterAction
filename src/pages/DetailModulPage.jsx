@@ -38,8 +38,8 @@ export default function DetailModulPage({ topic }) {
   const readParts = getMaterialParts(topic.slug);
 
   useEffect(() => {
-    touch(topic.slug, 'topic');
-  }, [topic.slug]);
+  if (isAvailable(topic)) touch(topic.slug, 'topic');
+}, [topic]);
 
   const status = topicStatus(record, topic.has);
   const attempts = record.a || [];
@@ -47,6 +47,11 @@ export default function DetailModulPage({ topic }) {
   const pct = status.required ? Math.round((status.finished / status.required) * 100) : 0;
   const nothingYet = !isAvailable(topic);
   const others = topicsOfPillar(topic.pillar).filter((x) => x.slug !== topic.slug && isAvailable(x));
+
+  const unreadIndex = steps.findIndex((_, i) => !readParts.includes(i));
+  const materialIndex = status.done.materi ? 0 : unreadIndex < 0 ? Math.max(0, steps.length - 1) : unreadIndex;
+  const caseStarted = Boolean(record.caseDraft?.stage || record.caseDraft?.seen?.length || (Array.isArray(record.caseDraft?.answers) && record.caseDraft.answers.some(Number.isInteger)));
+  const quizStarted = Boolean(Object.keys(record.quizDraft?.answers || {}).length);
 
   // Aktivitas berurutan: Materi -> Investigasi Kasus -> Latihan Soal.
   const rows = [
@@ -59,7 +64,7 @@ export default function DetailModulPage({ topic }) {
       done: status.done.materi,
       doneLabel: 'Selesai',
       todoLabel: readParts.length ? `${readParts.length} bagian dibaca` : 'Belum dibaca',
-      to: `/modul/${topic.slug}/materi/${Math.max(0, steps.findIndex((_, i) => !readParts.includes(i))) + 1}`,
+      to: `/modul/${topic.slug}/materi/${materialIndex + 1}`,
       start: readParts.length ? 'Lanjutkan' : 'Baca materi',
       again: 'Baca ulang',
     },
@@ -71,9 +76,9 @@ export default function DetailModulPage({ topic }) {
       img: '/images/step-investigasi.webp',
       done: status.done.investigasi,
       doneLabel: 'Selesai',
-      todoLabel: 'Belum dimulai',
+      todoLabel: caseStarted ? 'Sedang dikerjakan' : 'Belum dimulai',
       to: `/modul/${topic.slug}/investigasi`,
-      start: 'Mulai investigasi',
+      start: caseStarted ? 'Lanjutkan investigasi' : 'Mulai investigasi',
       again: 'Ulangi investigasi',
     },
     {
@@ -84,10 +89,10 @@ export default function DetailModulPage({ topic }) {
       img: '/images/step-latihan.webp',
       done: status.done.kuis,
       doneLabel: `${attempts.length} percobaan${status.best !== null ? ` · terbaik ${status.best}%` : ''}`,
-      todoLabel: 'Belum dikerjakan',
+      todoLabel: quizStarted ? 'Sedang dikerjakan' : 'Belum dikerjakan',
       to: `/modul/${topic.slug}/kuis`,
-      start: 'Kerjakan latihan',
-      again: 'Coba lagi',
+      start: quizStarted ? 'Lanjutkan latihan' : 'Kerjakan latihan',
+      again: quizStarted ? 'Lanjutkan latihan' : 'Coba lagi',
     },
   ];
   const nextKey = rows.find((r) => r.enabled && !r.done)?.key;
@@ -163,7 +168,7 @@ export default function DetailModulPage({ topic }) {
               <p className="mt-1 font-bold text-slate-800">{content.min}</p>
             </div>
             <div className="rounded-2xl border border-sky-100 bg-white p-4 ">
-              <p className="text-xs text-slate-400">Total aktivitas</p>
+              <p className="text-xs text-slate-400">Aktivitas tersedia</p>
               <p className="mt-1 font-bold text-slate-800">{total} aktivitas</p>
             </div>
           </div>
@@ -194,7 +199,7 @@ export default function DetailModulPage({ topic }) {
                       row.key === nextKey ? 'border-sky-300' : 'border-sky-100'
                     } ${row.enabled ? '' : 'opacity-60'}`}
                   >
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                       <img src={row.img} alt="" className="h-14 w-14 shrink-0 object-contain" />
                       <div className="min-w-0 flex-1">
                         <h4 className="font-bold text-slate-800">{row.title}</h4>
@@ -255,7 +260,7 @@ export default function DetailModulPage({ topic }) {
               <p className="mt-1 text-sm text-slate-500">
                 {status.state === 'done'
                   ? 'Semua aktivitas sudah selesai. Kerja bagus!'
-                  : 'Selesaikan semua aktivitas untuk menuntaskan topik ini.'}
+                  : 'Selesaikan semua aktivitas yang tersedia untuk menuntaskan topik ini.'}
               </p>
             </div>
             <div className="min-w-0 flex-1">

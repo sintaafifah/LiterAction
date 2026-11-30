@@ -242,3 +242,13 @@
   .lt-home-reference .heroc .hero h1 { margin-bottom:16px; }
   .lt-home-reference .heroc .hero .lead { margin-bottom:20px; }
 }
+
+/* Native JSX inside the shared MainLayout. */
+.lt-home-reference { min-height:0; padding-bottom:48px; }
+.lt-home-reference .journey-item { display:contents; }
+.lt-home-reference a.btn,.lt-home-reference a.pcd { text-decoration:none; }
+.lt-home-reference a.pcd { color:inherit; }
+.lt-home-reference a:focus-visible { outline:2px solid #2563eb; outline-offset:4px; }
+.lt-home-reference .what p { margin-bottom:24px; }
+
+.lt-home-reference #about,.lt-home-reference #pilar { scroll-margin-top: 100px; }
