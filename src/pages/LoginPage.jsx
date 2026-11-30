@@ -1,17 +1,22 @@
 
 import { useState } from "react";
 import "../styles/auth.css";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { login } from "../lib/auth";
 
 function LoginPage() {
+  const location = useLocation();
+  const [loading, setLoading] = useState(false);
 const [showPassword, setShowPassword] = useState(false);
 const [email, setEmail] = useState("");
 const [password, setPassword] = useState("");
 const [error, setError] = useState("");
 
 
-const handleLogin = (e) => {
+const handleLogin = async (e) => {
   e.preventDefault();
+  if (loading) return;
+  setError("");
 
   if (!email.trim()) {
     setError("Email wajib diisi.");
@@ -30,7 +35,24 @@ if (!emailPattern.test(email.trim())) {
   return;
 }
 
-  setError("Autentikasi belum terhubung. Kamu tetap bisa belajar melalui halaman Topik.");
+    setLoading(true);
+
+  try {
+    await login(email, password);
+
+  } catch (err) {
+    if (err.code === "invalid_credentials") {
+      setError("Email atau password salah.");
+    } else if (err.code === "email_not_confirmed") {
+      setError("Silakan konfirmasi email terlebih dahulu.");
+    } else if (err.code === "over_request_rate_limit") {
+      setError("Terlalu banyak percobaan. Silakan coba beberapa saat lagi.");
+    } else {
+      setError("Gagal masuk. Silakan coba kembali.");
+    }
+  } finally {
+    setLoading(false);
+  }
 };
 
   return (
@@ -88,7 +110,7 @@ if (!emailPattern.test(email.trim())) {
               </p>
             </div>
 
-            <p className="lt-auth-note">Akun belum terhubung. Kamu dapat <Link to="/modul">belajar melalui Topik</Link> tanpa akun untuk sementara.</p>
+
             <form onSubmit={handleLogin}>
 
               {/* Email */}
@@ -166,9 +188,10 @@ if (!emailPattern.test(email.trim())) {
               {/* Tombol Masuk */}
               <button
                 type="submit"
+                disabled={loading}
                 className="lt-auth-submit"
               >
-                Masuk
+                {loading ? "Memproses..." : "Masuk"}
               </button>
 
             </form>
@@ -177,7 +200,7 @@ if (!emailPattern.test(email.trim())) {
             <p className="mt-5 text-center text-sm text-slate-600">
               Belum punya akun?{" "}
               <Link
-                to="/register"
+                to="/register" state={location.state}
                 className="font-bold text-blue-600 hover:text-blue-800"
               >
                 Daftar Sekarang

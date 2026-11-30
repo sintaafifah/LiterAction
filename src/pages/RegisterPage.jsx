@@ -1,9 +1,12 @@
 
 import { useState } from "react";
 import "../styles/auth.css";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { register } from "../lib/auth";
 
 function RegisterPage() {
+  const location = useLocation();
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -13,8 +16,10 @@ function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
   e.preventDefault();
+  if (loading) return;
+  setError("");
 
   if (!name.trim()) {
     setError("Nama lengkap wajib diisi.");
@@ -53,7 +58,25 @@ function RegisterPage() {
     return;
   }
 
-  setError("Pendaftaran belum terhubung. Belum ada akun yang dibuat.");
+    setLoading(true);
+
+  try {
+    const data = await register(name, email, password);
+
+    if (!data.session) {
+      setError("Silakan periksa email untuk konfirmasi akun.");
+    }
+  } catch (err) {
+    if (err.code === "user_already_exists" || err.code === "email_exists") {
+      setError("Email sudah terdaftar. Silakan masuk.");
+    } else if (err.code === "weak_password") {
+      setError("Password belum memenuhi ketentuan keamanan.");
+    } else {
+      setError("Pendaftaran gagal. Silakan coba kembali.");
+    }
+  } finally {
+    setLoading(false);
+  }
 };
 
   return (
@@ -110,7 +133,7 @@ function RegisterPage() {
               </p>
             </div>
 
-            <p className="lt-auth-note">Akun belum terhubung. Kamu dapat <Link to="/modul">belajar melalui Topik</Link> tanpa akun untuk sementara.</p>
+
             <form onSubmit={handleRegister}>
 
               {/* Nama Lengkap */}
@@ -253,9 +276,10 @@ function RegisterPage() {
               {/* Tombol Daftar */}
               <button
                 type="submit"
+                disabled={loading}
                 className="lt-auth-submit"
               >
-                Daftar Sekarang
+                {loading ? "Mendaftarkan..." : "Daftar Sekarang"}
               </button>
 
             </form>
@@ -264,7 +288,7 @@ function RegisterPage() {
             <p className="mt-5 text-center text-sm text-slate-600">
               Sudah punya akun?{" "}
               <Link
-                to="/login"
+                to="/login" state={location.state}
                 className="font-bold text-blue-600 hover:text-blue-800"
               >
                 Masuk
