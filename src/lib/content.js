@@ -172,3 +172,10 @@ export async function fetchCase(topicId) {
   if (!events.length || !evidence.length || !ordered.length) throw new Error('Kasus belum lengkap');
   return {id:row.id, version:row.version, name:row.title,intro:row.introduction,story:row.story,bubbleFrom:row.bubble_from,bubble:row.bubble,reflectionPrompt:row.reflection_prompt,reflectionMin:row.reflection_min_length,analysisCount:ordered.filter(q=>q.stage==='analysis').length,ev:evidence.map(e=>({k:e.evidence_key,t:e.title,time:e.event_time,from:e.source,lines:e.lines})),q:ordered.map(q=>({key:q.question_key,q:q.question,o:q.options,evidence:q.evidence_refs.map(k=>evidence.findIndex(e=>e.evidence_key===k)).filter(i=>i>=0)}))};
 }
+
+export async function fetchQuiz(topicId) {
+  const quiz = await read(supabase.from('quizzes').select('*').eq('topic_id',topicId).eq('is_published',true).maybeSingle());
+  if (!quiz) return null;
+  const rows = await read(supabase.from('quiz_questions').select('*').eq('quiz_id',quiz.id).order('sort_order'));
+  return {...quiz, questions:rows.map(q=>({id:q.question_key,type:({single:'single',multiple:'multi',reflection:'refl'})[q.question_type],question:q.question,options:q.options,pts:q.points,diff:q.difficulty,concept:q.concept}))};
+}

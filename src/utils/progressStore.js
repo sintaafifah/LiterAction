@@ -1,15 +1,16 @@
-import { scoreQuiz } from './rules';
+
 
 import { supabase } from '../lib/supabase';
 let owner = null;
 let materials = {};
 let cases = {};
+let quizzes = {};
 let outlines = {};
 let remoteLast = null;
 let queue = Promise.resolve();
 const key = () => `literaction_progress_v3:${owner}`;
 export function setProgressAccount(id, rows = {}, sections = {}, last = null) {
-  owner = id; cases = {}; materials = rows; outlines = sections; remoteLast = last;
+  owner = id; cases = {}; quizzes = {}; materials = rows; outlines = sections; remoteLast = last;
 }
 export const getOutline = (slug) => outlines[slug]?.map(x => x.title);
 export function applyMaterial(slug, row) {
@@ -37,38 +38,17 @@ function rpc(name, args, apply) {
   return task;
 }
 
-const read = () => {
-  try {
-    if (!owner) return {t:{},last:null};
-    const d = JSON.parse(localStorage.getItem(key()) || '{}');
-    return d && typeof d === 'object' ? { t: d.t || {}, last: d.last || null } : { t: {}, last: null };
-  } catch {
-    return { t: {}, last: null };
-  }
-};
-const write = (d) => { try { if (owner) localStorage.setItem(key(), JSON.stringify(d)); } catch { /* storage penuh/diblokir */ } };
-
 export const getRecords = () => {
-  const records = read().t;
+  const records = {};
   for (const slug of Object.keys(materials)) records[slug] = {...(records[slug] || {c:null,a:[]}),m:materials[slug]};
   for (const slug of Object.keys(records)) { delete records[slug].caseDraft; records[slug].c=null; }
   for (const slug of Object.keys(cases)) records[slug]={...(records[slug] || {m:null,a:[]}),...cases[slug]};
+  for (const slug of Object.keys(records)) { delete records[slug].quizDraft; records[slug].a=[]; }
+  for (const slug of Object.keys(quizzes)) records[slug]={...(records[slug] || {m:null,c:null}),...quizzes[slug]};
   return records;
 };
 export const getRecord = (slug) => getRecords()[slug] || { m: null, c: null, a: [] };
-export const getLast = () => { const local = read().last; return (local?.at || 0) > (remoteLast?.at || 0) ? local : remoteLast; };
-
-const update = (slug, fn) => {
-  const d = read();
-  const rec = d.t[slug] || { m: null, c: null, a: [] };
-  rec.a = rec.a || [];
-  fn(rec);
-  d.t[slug] = rec;
-  write(d);
-  return rec;
-};
-
-export const touch = (slug, act) => { const d = read(); d.last = { slug, act, at: Date.now() }; write(d); };
+export const getLast = () => remoteLast;
 
 export const getMaterialParts = (slug) => getRecord(slug).m?.parts || [];
 
@@ -90,20 +70,29 @@ export const completeCase = (slug,caseId,answers,reflection) => rpc('submit_case
 });
 export const fetchCaseReport = (resultId) => rpc('get_case_report',{p_result_id:resultId},row=>row);
 
-export function submitQuiz(slug, questions, answers, reflection = '') {
-  let attempt;
-  update(slug, (r) => {
-    attempt = { id: Date.now(), n: r.a.length + 1, at: Date.now(), answers, reflection, score: scoreQuiz(questions, answers) };
-    r.a.push(attempt);
-    delete r.quizDraft;
-  });
-  if (!getAttempt(slug, attempt.id)) throw new Error('Quiz storage failed');
+export function applyQuizDraft(slug,row) {
+  quizzes[slug]={a:[],...quizzes[slug],quizDraft:row.quiz_draft || {}};
+  applyRemoteLast(slug,row);
+}
+export function applyQuizAttempt(slug,row,questions=[]) {
+  const feedback=Object.entries(row.feedback || {});
+  const metadata=Object.fromEntries(questions.map(q=>[q.id,q]));
+  const review=feedback.map(([id,f])=>({id,type:f.question_type==='multiple'?'multi':'single',question:f.question,options:f.options,pts:f.points,ans:f.correct_answers,explanation:f.explanation,diff:metadata[id]?.diff || '',concept:metadata[id]?.concept || 'Soal '+id}));
+  review.sort((a,b)=> (questions.findIndex(q=>q.id===a.id)+1 || 999)-(questions.findIndex(q=>q.id===b.id)+1 || 999) || a.id.localeCompare(b.id,undefined,{numeric:true}));
+  const reflectionQ=questions.find(q=>q.type==='refl');
+  if(row.reflection) review.push(reflectionQ || {id:'@reflection',type:'refl',question:'Refleksi pembelajaran'});
+  const attempt={id:row.id,n:row.attempt_number,at:Date.parse(row.completed_at),reflection:row.reflection,answers:Object.fromEntries(feedback.map(([id,f])=>[id,f.selected_answers])),review,passingScore:row.passing_score,score:{pct:Number(row.score),earned:row.earned_points,total:row.total_points,correct:row.correct_count,wrong:row.total_questions-row.correct_count,passed:row.passed,items:feedback.map(([id,f])=>({id,ok:f.is_correct})),weak:[...new Set(feedback.filter(([,f])=>!f.is_correct).map(([id])=>metadata[id]?.concept || 'Soal '+id))]}};
+  quizzes[slug]={...quizzes[slug],a:[...(quizzes[slug]?.a || []).filter(a=>a.id!==attempt.id),attempt].sort((a,b)=>a.n-b.n)};
   return attempt;
 }
+export const submitQuiz = (slug,quizId,answers,reflection,questions) => rpc('submit_quiz',{p_topic_slug:slug,p_quiz_id:quizId,p_answers:answers,p_reflection:reflection},row=>{
+  const attempt=applyQuizAttempt(slug,row,questions);
+  quizzes[slug].quizDraft={}; remoteLast={slug,act:'kuis',at:attempt.at}; return attempt;
+});
 
 export const getAttempt = (slug, id) => getRecord(slug).a.find((x) => String(x.id) === String(id)) || null;
-export const resetAll = () => rpc('reset_learning_progress',{p_confirm:true},()=>{localStorage.removeItem(key());materials={};cases={};remoteLast=null;});
+export const resetAll = () => rpc('reset_learning_progress',{p_confirm:true},()=>{localStorage.removeItem(key());materials={};cases={};quizzes={};remoteLast=null;});
 // Draft terpisah dari hasil investigasi yang sudah selesai.
 export const saveCaseDraft = (slug,draft) => rpc('save_learning_draft',{p_topic_slug:slug,p_activity:'case',p_draft:draft},row=>applyCaseDraft(slug,row));
 
-export const saveQuizDraft = (slug, draft) => update(slug, r => { r.quizDraft = draft; });
+export const saveQuizDraft = (slug,draft) => rpc('save_learning_draft',{p_topic_slug:slug,p_activity:'quiz',p_draft:draft},row=>applyQuizDraft(slug,row));

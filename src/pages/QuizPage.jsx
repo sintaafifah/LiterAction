@@ -1,26 +1,35 @@
 import '../styles/quiz.css';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import LearnShell from '../components/LearnShell';
-import { getQuiz } from '../data/quizData';
+import { fetchQuiz } from '../lib/content';
+import { useContentQuery } from '../lib/useContentQuery';
 import { getPillar } from '../data/topics';
-import { getRecord, submitQuiz, touch, saveQuizDraft } from '../utils/progressStore';
-import { PASS_SCORE } from '../utils/rules';
+import { getRecord, submitQuiz, saveQuizDraft } from '../utils/progressStore';
+
 
 const isRefl = (q) => q.type === 'refl';
 const isMulti = (q) => q.type === 'multi';
 
 export default function QuizPage({ topic }) {
-  return <QuizSession key={topic.slug} topic={topic} />;
+  return <QuizLoader key={topic.id} topic={topic} />;
+}
+function QuizLoader({topic}) {
+  const fetcher=useCallback(()=>fetchQuiz(topic.id),[topic.id]);
+  const {data,loading,error,reload}=useContentQuery(fetcher);
+  if(loading || error || !data?.questions?.length) return <LearnShell active="topik" title="Latihan Soal"><p>{loading?'Memuat soal...':error || 'Soal belum tersedia'}</p>{error && <button onClick={reload}>Coba lagi</button>}<Link to={`/modul/${topic.slug}`}>Kembali ke topik</Link></LearnShell>;
+  return <QuizSession key={data.id} topic={topic} quiz={data}/>;
 }
 
-function QuizSession({ topic }) {
+function QuizSession({ topic, quiz }) {
   const navigate = useNavigate();
   const pillar = getPillar(topic.pillar);
-  const questions = getQuiz(topic.slug);
+  const questions = quiz.questions;
+  const [draft] = useState(()=>{const d=getRecord(topic.slug).quizDraft;return d?.quizId===quiz.id && d.version===quiz.version?d:{};});
+  const lock=useRef(false);
 
-  const [current, setCurrent] = useState(() => Math.min(Math.max(0, Math.trunc(Number(getRecord(topic.slug).quizDraft?.current) || 0)), Math.max(0, questions.length - 1)));
-  const [answers, setAnswers] = useState(() => getRecord(topic.slug).quizDraft?.answers || {});
+  const [current, setCurrent] = useState(() => Math.min(Math.max(0, Math.trunc(Number(draft.current) || 0)), Math.max(0, questions.length - 1)));
+  const [answers, setAnswers] = useState(() => draft.answers || {});
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -29,13 +38,13 @@ function QuizSession({ topic }) {
     return attempts.length ? Math.max(...attempts.map((a) => a.score.pct)) : null;
   });
 
-  useEffect(() => {
-    touch(topic.slug, 'kuis');
-  }, [topic.slug]);
-
-  useEffect(() => {
-    if (!sending) saveQuizDraft(topic.slug, { current, answers });
-  }, [topic.slug, current, answers, sending]);
+  const [draftError,setDraftError]=useState('');
+  useEffect(()=>{
+    if(sending || lock.current)return;
+    let active=true;
+    const timer=setTimeout(()=>saveQuizDraft(topic.slug,{quizId:quiz.id,version:quiz.version,current,answers}).then(()=>{if(active)setDraftError('');}).catch(()=>{if(active)setDraftError('Draft gagal disimpan. Ubah jawaban atau coba lagi.');}),350);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[topic.slug,quiz.id,quiz.version,current,answers,sending]);
 
   if (questions.length === 0) {
     return (
@@ -64,7 +73,7 @@ function QuizSession({ topic }) {
 
   const isAnswered = (x) => {
     const a = answers[x.id];
-    if (isRefl(x)) return typeof a === 'string' && a.trim() !== '';
+    if (isRefl(x)) return typeof a === 'string' && a.trim().length >= quiz.reflection_min_length;
     const valid = (i) => Number.isInteger(i) && i >= 0 && i < x.options.length;
     return isMulti(x) ? Array.isArray(a) && a.length > 0 && a.every(valid) : valid(a);
   };
@@ -90,17 +99,19 @@ function QuizSession({ topic }) {
 
   // await dipakai supaya nanti tetap jalan saat submitQuiz berpindah ke Supabase (async).
   const send = async () => {
-    if (sending) return;
+    if (lock.current || questions.some(x=>!isAnswered(x))) return;
+    lock.current=true;
     setSending(true);
     const reflectionQ = questions.find(isRefl);
     const rawReflection = reflectionQ ? answers[reflectionQ.id] : '';
     const reflection = typeof rawReflection === 'string' ? rawReflection.trim() : '';
     setError('');
     try {
-      const attempt = await submitQuiz(topic.slug, questions, answers, reflection);
+      const attempt = await submitQuiz(topic.slug, quiz.id, Object.fromEntries(graded.map(x=>[x.id,answers[x.id]])), reflection, questions);
       navigate(`/modul/${topic.slug}/hasil/${attempt.id}`);
     } catch {
       setError('Jawaban belum berhasil disimpan. Silakan coba lagi.');
+      lock.current=false;
       setSending(false);
     }
   };
@@ -130,7 +141,7 @@ function QuizSession({ topic }) {
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
             <span>{questions.length} Soal</span>
             <span>{totalPoints} Poin Maksimal</span>
-            <span>Batas lulus {PASS_SCORE}%</span>
+            <span>Batas lulus {quiz.passing_score}%</span>
             {previousBest !== null && <span>Nilai tertinggimu {previousBest}%</span>}
           </div>
         </div>
@@ -229,6 +240,7 @@ function QuizSession({ topic }) {
           )}
         </section>
 
+        {draftError && <p role="alert" className="mt-4 text-sm text-red-700">{draftError}</p>}
         {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
         {confirming && (
           <div
@@ -241,15 +253,15 @@ function QuizSession({ topic }) {
               {unanswered.length > 0
                 ? `Masih ada ${unanswered.length} soal belum dijawab (nomor ${unanswered
                     .map((x) => questions.indexOf(x) + 1)
-                    .join(', ')}). Soal kosong dihitung salah.`
+                    .join(', ')}). Lengkapi sebelum mengirim.`
                 : 'Semua soal yang dinilai sudah dijawab.'}{' '}
-              Setelah dikirim, jawaban tidak bisa diubah, tetapi kamu bisa mencoba lagi.
+              {questions.some(x=>isRefl(x) && !isAnswered(x)) && ` Refleksi minimal ${quiz.reflection_min_length} karakter. `} Setelah dikirim, jawaban tidak bisa diubah, tetapi kamu bisa mencoba lagi.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={send}
-                disabled={sending}
+                disabled={sending || questions.some(x=>!isAnswered(x))}
                 className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {sending ? 'Menyimpan...' : 'Ya, kirim'}

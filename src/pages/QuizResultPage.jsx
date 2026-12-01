@@ -1,10 +1,8 @@
 import '../styles/quiz.css';
 import { Link, useParams } from 'react-router-dom';
 import LearnShell from '../components/LearnShell';
-import { getQuiz } from '../data/quizData';
 import { getPillar } from '../data/topics';
 import { getRecord } from '../utils/progressStore';
-import { PASS_SCORE } from '../utils/rules';
 
 const isRight = (q, i) => (Array.isArray(q.ans) ? q.ans.includes(i) : q.ans === i);
 const isPicked = (a, i) => (Array.isArray(a) ? a.includes(i) : a === i);
@@ -13,7 +11,7 @@ export default function QuizResultPage({ topic }) {
   const { attemptId } = useParams();
   const record = getRecord(topic.slug);
   const attempt = record.a.find((x) => String(x.id) === String(attemptId)) || null;
-  const questions = getQuiz(topic.slug);
+  const questions = attempt?.review || [];
   
   const pillar = getPillar(topic.pillar);
 
@@ -75,7 +73,7 @@ export default function QuizResultPage({ topic }) {
               score.passed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
             }`}
           >
-            {score.passed ? 'Lulus' : `Belum lulus · batas lulus ${PASS_SCORE}%`}
+            {score.passed ? 'Lulus' : `Belum lulus · batas lulus ${attempt.passingScore}%`}
           </p>
 
           <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1 text-xs text-slate-400">
