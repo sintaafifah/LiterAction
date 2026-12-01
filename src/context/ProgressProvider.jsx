@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
 import { useContent } from './ContentContext';
 import { supabase } from '../lib/supabase';
-import { setProgressAccount, applyMaterial } from '../utils/progressStore';
+import { setProgressAccount, applyMaterial, applyCaseDraft, applyCaseResult, applyRemoteLast } from '../utils/progressStore';
 
 export default function ProgressProvider({children}) {
   const {user,loading} = useAuth();
@@ -20,10 +20,12 @@ function AccountProgress({id,topics,children}) {
     setProgressAccount(null);
     async function load(){
       if (!id) {if(active)setReady(true);return;}
-      const [progress, mats, sections] = await Promise.all([
+      const [progress, mats, sections, caseRows, results] = await Promise.all([
         supabase.from('topic_progress').select('*').eq('user_id',id),
         supabase.from('materials').select('id,topic_id').eq('is_published',true),
-        supabase.from('material_sections').select('material_id,section_key,title,sort_order').order('sort_order')
+        supabase.from('material_sections').select('material_id,section_key,title,sort_order').order('sort_order'),
+        supabase.from('case_studies').select('id,topic_id').eq('is_published',true),
+        supabase.from('case_results').select('*').eq('user_id',id).order('completed_at')
       ]);
       for(const result of [progress,mats,sections]) if(result.error) throw result.error;
       if(!active)return;
@@ -35,8 +37,9 @@ function AccountProgress({id,topics,children}) {
       setProgressAccount(id,{},outlines);
       for(const row of [...progress.data].sort((a,b)=>Date.parse(a.updated_at)-Date.parse(b.updated_at))){
         const topic=topics.find(t=>t.id===row.topic_id);
-        if(topic && outlines[topic.slug])applyMaterial(topic.slug,row);
+        if(topic) { if(outlines[topic.slug])applyMaterial(topic.slug,row); applyCaseDraft(topic.slug,row); applyRemoteLast(topic.slug,row); }
       }
+      for(const result of results.data){ const c=caseRows.data.find(c=>c.id===result.case_id); const t=topics.find(t=>t.id===c?.topic_id); if(t)applyCaseResult(t.slug,result); }
       setReady(true);
     }
     load().catch(e=>{if(active)setError(e.message || 'Progres gagal dimuat');});

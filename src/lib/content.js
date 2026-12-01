@@ -159,3 +159,16 @@ export async function fetchMaterial(topicId) {
     sections,
   };
 }
+
+export async function fetchCase(topicId) {
+  const row = await read(supabase.from('case_studies').select('*').eq('topic_id',topicId).eq('is_published',true).maybeSingle());
+  if (!row) return null;
+  const [events, evidence, questions] = await Promise.all([
+    read(supabase.from('case_events').select('*').eq('case_id',row.id).order('sort_order')),
+    read(supabase.from('case_evidence').select('*').eq('case_id',row.id).order('sort_order')),
+    read(supabase.from('case_questions').select('*').eq('case_id',row.id).order('sort_order'))
+  ]);
+  const ordered = [...questions.filter(q=>q.stage==='analysis'),...questions.filter(q=>q.stage==='decision')];
+  if (!events.length || !evidence.length || !ordered.length) throw new Error('Kasus belum lengkap');
+  return {id:row.id, version:row.version, name:row.title,intro:row.introduction,story:row.story,bubbleFrom:row.bubble_from,bubble:row.bubble,reflectionPrompt:row.reflection_prompt,reflectionMin:row.reflection_min_length,analysisCount:ordered.filter(q=>q.stage==='analysis').length,ev:evidence.map(e=>({k:e.evidence_key,t:e.title,time:e.event_time,from:e.source,lines:e.lines})),q:ordered.map(q=>({key:q.question_key,q:q.question,o:q.options,evidence:q.evidence_refs.map(k=>evidence.findIndex(e=>e.evidence_key===k)).filter(i=>i>=0)}))};
+}

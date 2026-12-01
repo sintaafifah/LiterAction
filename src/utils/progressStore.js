@@ -3,18 +3,24 @@ import { scoreQuiz } from './rules';
 import { supabase } from '../lib/supabase';
 let owner = null;
 let materials = {};
+let cases = {};
 let outlines = {};
 let remoteLast = null;
 let queue = Promise.resolve();
 const key = () => `literaction_progress_v3:${owner}`;
 export function setProgressAccount(id, rows = {}, sections = {}, last = null) {
-  owner = id; materials = rows; outlines = sections; remoteLast = last;
+  owner = id; cases = {}; materials = rows; outlines = sections; remoteLast = last;
 }
 export const getOutline = (slug) => outlines[slug]?.map(x => x.title);
 export function applyMaterial(slug, row) {
   const keys = outlines[slug]?.map(x => x.key) || [];
   materials[slug] = { parts: row.material_completed ? keys.map((_,i)=>i) : keys.flatMap((k,i)=>row.material_completed_sections.includes(k)?[i]:[]), done: row.material_completed, refl: row.material_reflection || '', at: Date.parse(row.material_completed_at || row.updated_at) };
-  remoteLast = {slug, act:'materi', at:Date.parse(row.updated_at)};
+  applyRemoteLast(slug,row);
+}
+export function applyRemoteLast(slug,row) {
+  const act = {material:'materi',case:'kasus',quiz:'kuis'}[row.last_activity];
+  const at = Date.parse(row.updated_at);
+  if (act && at >= (remoteLast?.at || 0)) remoteLast={slug,act,at};
 }
 function rpc(name, args, apply) {
   const id = owner;
@@ -45,6 +51,8 @@ const write = (d) => { try { if (owner) localStorage.setItem(key(), JSON.stringi
 export const getRecords = () => {
   const records = read().t;
   for (const slug of Object.keys(materials)) records[slug] = {...(records[slug] || {c:null,a:[]}),m:materials[slug]};
+  for (const slug of Object.keys(records)) { delete records[slug].caseDraft; records[slug].c=null; }
+  for (const slug of Object.keys(cases)) records[slug]={...(records[slug] || {m:null,a:[]}),...cases[slug]};
   return records;
 };
 export const getRecord = (slug) => getRecords()[slug] || { m: null, c: null, a: [] };
@@ -68,8 +76,19 @@ export const completeMaterialPart = (slug, sectionKey) => rpc('complete_material
 export const saveReflection = (slug, text) => rpc('save_material_reflection',{p_topic_slug:slug,p_reflection:text},row=>applyMaterial(slug,row));
 export const completeMaterial = (slug, reflection) => rpc('complete_material',{p_topic_slug:slug,p_reflection:reflection},row=>applyMaterial(slug,row));
 
-export const completeCase = (slug, result) =>
-  update(slug, (r) => { r.c = { ...(r.c || {}), ...result, done: true, at: Date.now() }; });
+export function applyCaseDraft(slug,row) {
+  cases[slug]={...cases[slug],caseDraft:row.case_draft || {}};
+  applyRemoteLast(slug,row);
+}
+export function applyCaseResult(slug,row) {
+  cases[slug]={...cases[slug],c:{...row,done:true,at:Date.parse(row.completed_at),score:Number(row.score),correct:row.correct_count,total:row.total_questions}};
+  return cases[slug].c;
+}
+export const completeCase = (slug,caseId,answers,reflection) => rpc('submit_case_investigation',{p_topic_slug:slug,p_case_id:caseId,p_answers:answers,p_reflection:reflection},row=>{
+  const result=applyCaseResult(slug,row);
+  cases[slug].caseDraft={}; remoteLast={slug,act:'kasus',at:result.at}; return result;
+});
+export const fetchCaseReport = (resultId) => rpc('get_case_report',{p_result_id:resultId},row=>row);
 
 export function submitQuiz(slug, questions, answers, reflection = '') {
   let attempt;
@@ -83,8 +102,8 @@ export function submitQuiz(slug, questions, answers, reflection = '') {
 }
 
 export const getAttempt = (slug, id) => getRecord(slug).a.find((x) => String(x.id) === String(id)) || null;
-export const resetAll = () => rpc('reset_learning_progress',{p_confirm:true},()=>{localStorage.removeItem(key());materials={};remoteLast=null;});
+export const resetAll = () => rpc('reset_learning_progress',{p_confirm:true},()=>{localStorage.removeItem(key());materials={};cases={};remoteLast=null;});
 // Draft terpisah dari hasil investigasi yang sudah selesai.
-export const saveCaseDraft = (slug, draft) => update(slug, r => { r.caseDraft = draft; });
+export const saveCaseDraft = (slug,draft) => rpc('save_learning_draft',{p_topic_slug:slug,p_activity:'case',p_draft:draft},row=>applyCaseDraft(slug,row));
 
 export const saveQuizDraft = (slug, draft) => update(slug, r => { r.quizDraft = draft; });
