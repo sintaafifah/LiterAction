@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import LearnShell from '../components/LearnShell';
 import Markdown from '../components/Markdown';
-import { getPillar } from '../data/topics';
-import { getMaterialSteps, getTopicContent } from '../data/topicContent';
+import { useContent } from '../context/ContentContext';
+import { fetchMaterial } from '../lib/content';
+import { useContentQuery } from '../lib/useContentQuery';
+
 import {
   completeMaterial,
   completeMaterialPart,
@@ -92,15 +94,84 @@ function SectionBody({ content, index, steps }) {
 }
 
 export default function DetailMateriPage({ topic }) {
-  return <MaterialReader key={topic.slug} topic={topic} />;
+  return <MaterialLoader key={topic.id} topic={topic} />;
 }
 
-function MaterialReader({ topic }) {
+function MaterialLoader({ topic }) {
+  const fetcher = useCallback(
+    () => fetchMaterial(topic.id),
+    [topic.id]
+  );
+
+  const { data: material, loading, error, reload } =
+    useContentQuery(fetcher);
+
+  if (loading || error || !material?.id) {
+    return (
+      <LearnShell active="topik" title="Materi Pembelajaran">
+        <div className="rounded-xl bg-white p-10 text-center">
+          {loading ? (
+            <p>Memuat materi...</p>
+          ) : error ? (
+            <button onClick={reload} className="font-semibold text-sky-700">
+              {error}
+            </button>
+          ) : (
+            <>
+              <p>Materi belum tersedia.</p>
+              <Link to={`/modul/${topic.slug}`} className="mt-4 inline-block text-sky-700">
+                Kembali ke topik
+              </Link>
+            </>
+          )}
+        </div>
+      </LearnShell>
+    );
+  }
+
+  const content = {
+    sub: topic.subtitle || material.description || topic.summary,
+    intro: material.introduction || topic.introduction || topic.summary,
+    introMd: material.introduction_md,
+    obj: topic.objectives ?? [],
+    sumMd: material.summary_md,
+    sum: material.summary ?? [],
+    refl: material.reflection_prompt,
+    reflectionMin: material.reflection_min_length ?? MIN_REFLECTION,
+    sec: (material.sections ?? []).map((section) => ({
+      h: section.title,
+      md: section.content_md,
+      parts: section.content ?? [],
+      example: section.example,
+      summary: section.summary ?? [],
+    })),
+  };
+
+  const steps = [
+    'Pengantar',
+    ...content.sec.map((section) =>
+      section.h.replace(/^Konsep \d+:\s*/, '')
+    ),
+    'Ringkasan',
+  ];
+
+  return (
+    <MaterialReader
+      key={material.id}
+      topic={topic}
+      content={content}
+      steps={steps}
+    />
+  );
+}
+
+function MaterialReader({ topic, content, steps }) {
   const { materiId } = useParams();
   const navigate = useNavigate();
+  const { getPillar } = useContent();
   const pillar = getPillar(topic.pillar);
-  const content = getTopicContent(topic);
-  const steps = getMaterialSteps(topic);
+
+
 
   const total = steps.length;
   const index = Number(materiId) - 1; // /materi/1 = Pengantar
@@ -121,7 +192,7 @@ function MaterialReader({ topic }) {
 
   if (!valid) return <Navigate to={`/modul/${topic.slug}/materi/1`} replace />;
 
-  const reflectionOk = !content.refl || reflection.trim().length >= MIN_REFLECTION;
+  const reflectionOk = !content.refl || reflection.trim().length >= content.reflectionMin;
   const missing = steps.findIndex((_, i) => i !== total - 1 && !readParts.includes(i));
   const finishedCount = steps.filter((_, i) => readParts.includes(i)).length;
   const mins = Math.max(
@@ -254,11 +325,11 @@ function MaterialReader({ topic }) {
                 value={reflection}
                 onChange={(e) => onReflectionChange(e.target.value)}
                 rows={4}
-                placeholder={`Tulis refleksimu (minimal ${MIN_REFLECTION} karakter)`}
+                placeholder={`Tulis refleksimu (minimal ${content.reflectionMin} karakter)`}
                 className="mt-3 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
               />
               <p className={`mt-1 text-xs ${reflectionOk ? 'text-emerald-600' : 'text-slate-400'}`}>
-                {reflection.trim().length} karakter · {reflectionOk ? 'Refleksi memenuhi syarat.' : `Minimal ${MIN_REFLECTION} karakter.`}
+                {reflection.trim().length} karakter · {reflectionOk ? 'Refleksi memenuhi syarat.' : `Minimal ${content.reflectionMin} karakter.`}
               </p>
             </div>
           )}

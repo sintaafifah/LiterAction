@@ -1,12 +1,30 @@
 import { Link, useParams } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import ArticleCard from "../components/ArticleCard";
-import { relatedArticles, PILLAR_COVER, getArticle } from "../data/artikelData";
-import { getPillar } from "../data/topics";
+import { PILLAR_COVER } from "../data/artikelData";
+import { fetchArticles } from "../lib/content";
+import { useContentQuery } from "../lib/useContentQuery";
+import { useContent } from "../context/ContentContext";
 
 function DetailArtikelPage() {
   const { slug } = useParams();
-  const article = getArticle(slug);
+  const { data: articles, loading, error, reload } = useContentQuery(fetchArticles);
+  const { getPillar, loading: pillarsLoading, error: pillarsError, reload: reloadPillars } = useContent();
+  const article = articles.find((item) => item.slug === slug);
+
+  if (loading || pillarsLoading || error || pillarsError) {
+    return (
+      <MainLayout>
+        <div className="mx-auto max-w-[720px] px-5 py-24 text-center">
+          {error || pillarsError ? (
+            <button onClick={() => { reload(); reloadPillars(); }}>
+              Konten gagal dimuat. Coba kembali.
+            </button>
+          ) : <p>Memuat artikel...</p>}
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (!article) {
     return (
@@ -29,8 +47,21 @@ function DetailArtikelPage() {
     );
   }
 
-  const pillar = getPillar(article.pillar);
-  const related = relatedArticles(article);
+  const pillar = getPillar(article.pillar) || {
+    name: article.pillar,
+    color: "#2563eb",
+  };
+  const at = articles.findIndex((item) => item.slug === article.slug);
+  const distance = (i) => (i - at + articles.length) % articles.length;
+  const related = articles.map((item, i) => ({ item, i }))
+    .filter(({ item }) => item.slug !== article.slug)
+    .sort((a, b) =>
+      Number(b.item.pillar === article.pillar) -
+      Number(a.item.pillar === article.pillar) ||
+      distance(a.i) - distance(b.i)
+    )
+    .slice(0, 3)
+    .map(({ item }) => item);
 
   return (
     <MainLayout>

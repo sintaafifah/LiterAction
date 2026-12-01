@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import '../styles/topics.css';
 import { Link } from 'react-router-dom';
 import LearnShell from '../components/LearnShell';
-import { getPillar, isAvailable, topicsOfPillar } from '../data/topics';
-import { activityTotal, getMaterialSteps, getTopicContent } from '../data/topicContent';
+import { isAvailable } from '../data/topics';
+import { useContent } from '../context/ContentContext';
+import { activityTotal, getMaterialSteps } from '../data/topicContent';
 import { getMaterialParts, getRecord, touch } from '../utils/progressStore';
 import { topicStatus } from '../utils/rules';
 
@@ -30,8 +31,13 @@ const Chip = ({ tone = 'none', children }) => {
 };
 
 export default function DetailModulPage({ topic }) {
-  const pillar = getPillar(topic.pillar);
-  const content = getTopicContent(topic);
+  const { getPillar, topicsOfPillar } = useContent(); const pillar = getPillar(topic.pillar);
+  const content = {
+    sub: topic.subtitle || topic.summary,
+    intro: topic.introduction || topic.summary,
+    obj: topic.objectives ?? [],
+    min: topic.duration || '-',
+  };
   const steps = topic.has.materi ? getMaterialSteps(topic) : [];
 
   const record = getRecord(topic.slug);

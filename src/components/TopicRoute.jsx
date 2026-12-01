@@ -1,7 +1,8 @@
 import MainLayout from "../layouts/MainLayout";
 import { cloneElement } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
-import { getPillar, hasActivity, resolveTopic } from "../data/topics";
+import { hasActivity } from "../data/topics";
+import { useContent } from "../context/ContentContext";
 
 const ACTIVITY_LABEL = {
   materi: "Materi",
@@ -31,7 +32,22 @@ function Notice({ title, text, to, label }) {
 function TopicRoute({ need, children }) {
   const { id } = useParams();
   const { pathname, search } = useLocation();
+  const { resolveTopic, getPillar, loading, error, reload } = useContent();
   const topic = resolveTopic(id);
+
+  if (loading || error) {
+    return (
+      <MainLayout>
+        <div className="flex min-h-[55vh] items-center justify-center">
+          {error ? (
+            <button onClick={reload}>{error}</button>
+          ) : (
+            <p>Memuat topik...</p>
+          )}
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (!topic) {
     return (

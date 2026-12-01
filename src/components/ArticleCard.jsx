@@ -1,9 +1,13 @@
 import { Link } from "react-router-dom";
 import { PILLAR_COVER } from "../data/artikelData";
-import { getPillar } from "../data/topics";
+import { useContent } from "../context/ContentContext";
 
 export default function ArticleCard({ item, className = "" }) {
-  const pillar = getPillar(item.pillar);
+  const { getPillar } = useContent();
+  const pillar = getPillar(item.pillar) || {
+    name: item.pillar,
+    color: "#2563eb",
+  };
   return (
     <Link
       to={`/artikel/${item.slug}`}

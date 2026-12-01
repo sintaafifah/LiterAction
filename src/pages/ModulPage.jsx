@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
-import { PILLARS, TOPICS, getPillar, isAvailable } from '../data/topics';
+import { isAvailable } from '../data/topics';
+import { useContent } from '../context/ContentContext';
 import { getRecords } from '../utils/progressStore';
 import { topicStatus } from '../utils/rules';
 import '../styles/topic-reference.css';
 
 function TopicCard({ topic, record }) {
-  const pillar = getPillar(topic.pillar);
+  const { getPillar } = useContent(); const pillar = getPillar(topic.pillar);
   const ready = isAvailable(topic);
   const status = topicStatus(record, topic.has);
   const started = status.finished > 0 || Boolean(record?.m?.parts?.length || record?.m?.refl?.trim() || record?.caseDraft?.stage || Object.keys(record?.quizDraft?.answers || {}).length);
   const activities = [topic.has.materi && 'Materi', topic.has.investigasi && 'Investigasi Kasus', topic.has.kuis && 'Latihan Soal'].filter(Boolean);
   const body = <>
     <span className="ti">
-      <img src={`/images/topic-reference/pillar-${PILLARS.indexOf(pillar)}.jpg`} alt="" loading="lazy" />
+      <img src={`/images/topic-reference/pillar-${["skills","culture","ethics","safety"].indexOf(pillar.id)}.jpg`} alt="" loading="lazy" />
       <span className="tl" style={{ background: pillar.color }}>{pillar.name}</span>
     </span>
     <span className="tb">
@@ -30,7 +31,7 @@ function TopicCard({ topic, record }) {
 }
 
 export default function ModulPage() {
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams(); const { pillars: PILLARS, topics: TOPICS, loading, error, reload } = useContent();
   const active = PILLARS.some(p => p.id === params.get('pilar')) ? params.get('pilar') : 'semua';
   const [sort, setSort] = useState('pillar');
   const [availability, setAvailability] = useState('all');
@@ -60,7 +61,7 @@ export default function ModulPage() {
         <span className="tn" role="status">{topics.length} topik</span>
       </div>
       <div className="tg3">{topics.map(topic => <TopicCard key={topic.slug} topic={topic} record={records[topic.slug]} />)}</div>
-      {!topics.length && <p className="empty">Tidak ada topik yang cocok dengan filter ini.</p>}
+      {loading && <p className="empty">Memuat topik...</p>}{error && <button onClick={reload}>{error}</button>}{!loading && !error && !topics.length && <p className="empty">Tidak ada topik yang cocok dengan filter ini.</p>}
     </div>
   </MainLayout>;
 }
