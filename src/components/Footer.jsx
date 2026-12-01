@@ -13,7 +13,7 @@ function Footer() {
   return (
     <footer className="border-t-2 border-sky-100 bg-sky-50">
       <div className="mx-auto max-w-[1080px] px-5 py-10">
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <Link to="/" aria-label="LiterAction — Beranda" className="inline-block">
             <img

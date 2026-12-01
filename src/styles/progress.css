@@ -6,3 +6,8 @@
 .lt-progress-more { color: #2563eb; font-weight: 500; padding: 10px 18px; border: 1px solid #bfdbfe; border-radius: 8px; background: white; }
 .lt-progress-more:hover { background: #eff6ff; }
 @media (max-width: 560px) { .lt-progress section { padding: 16px; } .lt-progress h2 { font-size: 18px; } }
+
+.lt-progress .grid > * { min-width: 0; }
+.lt-progress section { overflow-wrap: anywhere; }
+.lt-progress select { max-width: 100%; }
+

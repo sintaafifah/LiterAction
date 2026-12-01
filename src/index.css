@@ -109,3 +109,12 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Phase 10: shared readability and responsive defaults. */
+html { scroll-padding-top: 96px; }
+main { overflow-wrap: anywhere; }
+main :is(input, textarea, select) { max-width: 100%; }
+.lt-article-prose { font-family: "Times New Roman", Times, serif; font-size: 1.125rem; line-height: 1.8; }
+.lt-article-prose h2 { font-family: var(--font-heading); }
+@media (max-width: 560px) { .lt-article-prose { font-size: 1.0625rem; } }
+

@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { logout } from "../lib/auth";
@@ -49,7 +49,7 @@ function Navbar() {
     <header className="sticky top-0 z-50 border-b-2 border-sky-100 bg-white">
       <nav
         aria-label="Navigasi utama"
-        className="mx-auto flex min-h-16 max-w-[1080px] items-center justify-between px-5 py-3"
+        className="mx-auto flex min-h-16 max-w-[1080px] items-center justify-between gap-4 px-4 sm:px-5 py-3"
       >
         <Link
           to="/"
@@ -63,7 +63,7 @@ function Navbar() {
           />
         </Link>
 
-        <div className="hidden items-center gap-2 lg:gap-7 md:flex">
+        <div className="hidden items-center gap-2 xl:gap-7 lg:flex">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}
@@ -76,7 +76,7 @@ function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {loading ? (
             <span className="font-ui text-sm text-slate-400">
               Memuat...
@@ -130,7 +130,7 @@ function Navbar() {
           aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
-          className="rounded-lg p-2 text-2xl text-blue-600 hover:bg-blue-50 md:hidden"
+          className="rounded-lg p-2 text-2xl text-blue-600 hover:bg-blue-50 lg:hidden"
         >
           {menuOpen ? "✕" : "☰"}
         </button>
@@ -144,7 +144,7 @@ function Navbar() {
 
       <div
         id="mobile-navigation"
-        className={`${menuOpen ? "block" : "hidden"} border-t border-sky-100 bg-white px-5 py-4 md:hidden`}
+        className={`${menuOpen ? "block" : "hidden"} border-t border-sky-100 bg-white px-5 py-4 lg:hidden`}
       >
         <div className="mx-auto flex max-w-[1080px] flex-col gap-4">
           {navLinks.map((link) => (

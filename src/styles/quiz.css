@@ -14,3 +14,9 @@
  .lt-quiz [role="region"] { padding: 14px; }
  .lt-quiz .flex.items-center.gap-3 { flex-wrap: wrap; }
 }
+
+.lt-quiz [role="radio"], .lt-quiz [role="checkbox"] { min-height: 48px; line-height: 1.55; }
+.lt-quiz [role="radio"] > span:last-child, .lt-quiz [role="checkbox"] > span:last-child { min-width: 0; }
+.lt-quiz nav button { min-height: 40px; }
+.lt-quiz h3 { line-height: 1.45; }
+

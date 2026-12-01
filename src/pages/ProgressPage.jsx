@@ -146,7 +146,7 @@ export default function ProgressPage() {
         Pantau perkembangan, hasil latihan, dan pembahasan dari semua topik yang sudah kamu kerjakan.
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-sky-100 bg-white p-5 ">
           <p className="text-sm text-slate-500">Topik Selesai</p>
           <p className="mt-2 text-3xl font-bold text-blue-700">

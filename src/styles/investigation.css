@@ -43,3 +43,13 @@
 .lt-case .lt-terms { margin-bottom: 20px; padding: 14px 16px; background: #f8fafc; font-size: .94rem; line-height: 1.7; }
 .lt-case .lt-stage-note { margin-top: 16px; font-size: .9rem; }
 @media(max-width:560px) { .lt-case .lt-question-evidence { padding: 12px; } .lt-case fieldset { padding: 14px; } }
+
+/* Structured timeline, sourced from case_events in sort order. */
+.lt-case .lt-story { list-style: none; margin: 24px 0 0 6px; padding: 0 0 0 24px; }
+.lt-case .lt-story-part::before { left: -30px; top: 6px; }
+.lt-case .lt-story-time { color: #475569; font-size: .85rem; font-weight: 500; margin-bottom: 5px; }
+.lt-case .lt-story-part h4 { margin: 0 0 8px; line-height: 1.4; }
+.lt-case .lt-story-part p { margin: 0; white-space: pre-line; }
+.lt-case .lt-case-steps li { min-width: 0; line-height: 1.4; }
+@media (max-width: 560px) { .lt-case .lt-story { padding-left: 18px; } .lt-case .lt-story-part::before { left: -24px; } }
+

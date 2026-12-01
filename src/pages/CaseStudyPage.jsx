@@ -212,10 +212,15 @@ function CaseStudyContent({ topic,data }) {
 
             <section className="mt-6 rounded-xl border border-sky-100 bg-white p-6 ">
               <h3 className="text-lg font-bold text-slate-800">Kronologi Kasus</h3>
-              <div className="lt-story">{data.story.split("\n\n").map((part, i) => {
-                const [heading, ...body] = part.split("\n");
-                return <div className="lt-story-part" key={i}><h4>{heading}</h4><p>{body.join("\n") || heading}</p></div>;
-              })}</div>
+              <ol className="lt-story" aria-label="Urutan kejadian">
+                {data.events.map(event => (
+                  <li className="lt-story-part" key={event.id}>
+                    <span className="lt-story-time">{event.time}</span>
+                    <h4>{event.title}</h4>
+                    <p>{event.description}</p>
+                  </li>
+                ))}
+              </ol>
             </section>
 
             <div className="mt-6 flex justify-end">

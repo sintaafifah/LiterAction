@@ -99,7 +99,7 @@ function DetailArtikelPage() {
             </h1>
             <p className="mt-4 text-lg leading-relaxed text-slate-600">{article.excerpt}</p>
 
-            <div className="mt-8 space-y-5 text-base leading-[1.8] text-slate-700">
+            <div className="lt-article-prose mt-8 space-y-5 text-base leading-[1.8] text-slate-700">
               {article.body.map((block, i) => {
                 if (block.type === "h") {
                   return (

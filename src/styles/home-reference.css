@@ -252,3 +252,7 @@
 .lt-home-reference .what p { margin-bottom:24px; }
 
 .lt-home-reference #about,.lt-home-reference #pilar { scroll-margin-top: 100px; }
+
+.lt-home-reference .hero > *, .lt-home-reference .pcd { min-width: 0; }
+@media(max-width:560px) { .lt-home-reference .btn { max-width: 100%; white-space: normal; text-align: center; } }
+

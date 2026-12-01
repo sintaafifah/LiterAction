@@ -170,7 +170,7 @@ export async function fetchCase(topicId) {
   ]);
   const ordered = [...questions.filter(q=>q.stage==='analysis'),...questions.filter(q=>q.stage==='decision')];
   if (!events.length || !evidence.length || !ordered.length) throw new Error('Kasus belum lengkap');
-  return {id:row.id, version:row.version, name:row.title,intro:row.introduction,story:row.story,bubbleFrom:row.bubble_from,bubble:row.bubble,reflectionPrompt:row.reflection_prompt,reflectionMin:row.reflection_min_length,analysisCount:ordered.filter(q=>q.stage==='analysis').length,ev:evidence.map(e=>({k:e.evidence_key,t:e.title,time:e.event_time,from:e.source,lines:e.lines})),q:ordered.map(q=>({key:q.question_key,q:q.question,o:q.options,evidence:q.evidence_refs.map(k=>evidence.findIndex(e=>e.evidence_key===k)).filter(i=>i>=0)}))};
+  return {id:row.id, version:row.version, name:row.title,intro:row.introduction,story:row.story,events:events.map(e=>({id:e.id,time:e.event_time,title:e.title,description:e.description})),bubbleFrom:row.bubble_from,bubble:row.bubble,reflectionPrompt:row.reflection_prompt,reflectionMin:row.reflection_min_length,analysisCount:ordered.filter(q=>q.stage==='analysis').length,ev:evidence.map(e=>({k:e.evidence_key,t:e.title,time:e.event_time,from:e.source,lines:e.lines})),q:ordered.map(q=>({key:q.question_key,q:q.question,o:q.options,evidence:q.evidence_refs.map(k=>evidence.findIndex(e=>e.evidence_key===k)).filter(i=>i>=0)}))};
 }
 
 export async function fetchQuiz(topicId) {

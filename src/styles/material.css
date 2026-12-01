@@ -19,3 +19,9 @@
 .lt-material button:focus-visible, .lt-material a:focus-visible, .lt-material textarea:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
 @media (max-width: 860px) { .lt-material-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } .lt-material-toc { position: static; max-height: none; } .lt-material-toc nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; } }
 @media (max-width: 560px) { .lt-material-toc nav { grid-template-columns: minmax(0,1fr); } .lt-material-paper { padding: 18px; } .lt-material-actions button { flex: 1 1 130px; padding: 10px; } }
+
+.lt-material-toc nav > * { min-width: 0; overflow-wrap: anywhere; }
+.lt-material-prose :is(p,li) { max-width: 75ch; }
+.lt-material-actions button { min-height: 44px; border-radius: 12px; }
+.lt-material-paper textarea { resize: vertical; }
+
