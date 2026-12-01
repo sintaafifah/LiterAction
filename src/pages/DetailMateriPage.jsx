@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import LearnShell from '../components/LearnShell';
 import Markdown from '../components/Markdown';
@@ -12,7 +12,6 @@ import {
   getMaterialParts,
   getRecord,
   saveReflection,
-  touch,
 } from '../utils/progressStore';
 import { MIN_REFLECTION } from '../utils/rules';
 import '../styles/material.css';
@@ -139,6 +138,7 @@ function MaterialLoader({ topic }) {
     refl: material.reflection_prompt,
     reflectionMin: material.reflection_min_length ?? MIN_REFLECTION,
     sec: (material.sections ?? []).map((section) => ({
+      key: section.section_key,
       h: section.title,
       md: section.content_md,
       parts: section.content ?? [],
@@ -182,9 +182,8 @@ function MaterialReader({ topic, content, steps }) {
   const [readParts, setReadParts] = useState(() => getMaterialParts(topic.slug));
   const [reflection, setReflection] = useState(() => getRecord(topic.slug).m?.refl || '');
 
-  useEffect(() => {
-    touch(topic.slug, 'materi');
-  }, [topic.slug]);
+  const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
 
   useEffect(() => {
     if (valid) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -202,32 +201,27 @@ function MaterialReader({ topic, content, steps }) {
 
   const goTo = (i) => navigate(`/modul/${topic.slug}/materi/${i + 1}`);
 
-  const handleNext = () => {
+  const handleNext = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setSaving(true);
     setStorageError('');
-    if (!isLast) {
-      // Bagian terakhir (refleksi) tidak dicatat di sini agar topik baru selesai setelah refleksi dikirim.
-      const record = completeMaterialPart(topic.slug, index, total);
-      if (!getMaterialParts(topic.slug).includes(index)) {
-        setStorageError('Progres belum tersimpan. Periksa penyimpanan browser, lalu coba lagi.');
-        return;
+    try {
+      if (!isLast) {
+        const record = await completeMaterialPart(topic.slug, index === 0 ? '@intro' : content.sec[index-1].key);
+        setReadParts(record.m.parts);
+        goTo(index+1);
+      } else if (reflectionOk && missing === -1) {
+        await completeMaterial(topic.slug, reflection.trim());
+        navigate(`/modul/${topic.slug}`);
       }
-      setReadParts(record.m?.parts || []);
-      goTo(index + 1);
-      return;
-    }
-    if (!reflectionOk || missing !== -1) return;
-    saveReflection(topic.slug, reflection.trim());
-    completeMaterial(topic.slug, total, Boolean(content.refl));
-    if (!getRecord(topic.slug).m?.done || getRecord(topic.slug).m?.refl !== reflection.trim()) {
-      setStorageError('Materi belum berhasil disimpan. Silakan coba lagi.');
-      return;
-    }
-    navigate(`/modul/${topic.slug}`);
+    } catch (error) { setStorageError(error.message || 'Progres gagal disimpan.'); }
+    finally { busy.current = false; setSaving(false); }
   };
-
-  const onReflectionChange = (value) => {
-    setReflection(value);
-    saveReflection(topic.slug, value);
+  const onReflectionChange = (value) => { setReflection(value); };
+  const saveDraft = async () => {
+    try { await saveReflection(topic.slug, reflection); }
+    catch (error) { setStorageError(error.message || 'Refleksi gagal disimpan.'); }
   };
 
   return (
@@ -263,6 +257,7 @@ function MaterialReader({ topic, content, steps }) {
                   key={label}
                   type="button"
                   aria-current={current ? "step" : undefined}
+                  disabled={saving}
                   onClick={() => goTo(j)}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
                     current
@@ -324,6 +319,8 @@ function MaterialReader({ topic, content, steps }) {
                 id="refleksi"
                 value={reflection}
                 onChange={(e) => onReflectionChange(e.target.value)}
+                onBlur={saveDraft}
+                disabled={saving}
                 rows={4}
                 placeholder={`Tulis refleksimu (minimal ${content.reflectionMin} karakter)`}
                 className="mt-3 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
@@ -342,7 +339,7 @@ function MaterialReader({ topic, content, steps }) {
             <button
               type="button"
               onClick={() => goTo(index - 1)}
-              disabled={index === 0}
+              disabled={saving || index === 0}
               className="rounded-xl border border-sky-200 bg-white px-5 py-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               ← Sebelumnya
@@ -350,7 +347,7 @@ function MaterialReader({ topic, content, steps }) {
             <button
               type="button"
               onClick={handleNext}
-              disabled={isLast && (!reflectionOk || missing !== -1)}
+              disabled={saving || (isLast && (!reflectionOk || missing !== -1))}
               className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isLast ? 'Selesaikan materi' : 'Selanjutnya'} →

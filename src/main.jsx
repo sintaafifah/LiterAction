@@ -1,3 +1,4 @@
+import ProgressProvider from "./context/ProgressProvider";
 import ContentProvider from "./context/ContentProvider";
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -12,7 +13,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <AuthProvider>
         <ContentProvider>
-          <App />
+          <ProgressProvider><App /></ProgressProvider>
         </ContentProvider>
       </AuthProvider>
     </BrowserRouter>

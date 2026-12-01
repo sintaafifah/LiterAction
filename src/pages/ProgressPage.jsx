@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import LearnShell from '../components/LearnShell';
-import { PILLARS, TOPICS, getPillar, getTopic, isAvailable } from '../data/topics';
+import { isAvailable } from '../data/topics';
+import { useContent } from '../context/ContentContext';
 import { getLast, getRecords, resetAll } from '../utils/progressStore';
 import '../styles/progress.css';
 import { getMaterialSteps } from '../data/topicContent';
@@ -31,6 +32,8 @@ const STATE_STYLE = {
 };
 
 export default function ProgressPage() {
+  const {pillars:PILLARS,topics:TOPICS,getPillar,getTopic} = useContent();
+  const [resetting,setResetting] = useState(false);
   const [records, setRecords] = useState(() => getRecords());
   const [filter, setFilter] = useState('semua');
   const [showAll, setShowAll] = useState(false);
@@ -117,21 +120,23 @@ export default function ProgressPage() {
   }
   const ACTIVITY_NAME = { topic: 'Topik', materi: 'Materi', kasus: 'Investigasi Kasus', kuis: 'Latihan Soal' };
 
-  const handleReset = () => {
+  const handleReset = async () => {
+    if (resetting) return;
     const ok = window.confirm(
-      'Hapus seluruh progres dan riwayat belajar di perangkat ini? Tindakan ini tidak dapat dibatalkan.'
+      'Hapus seluruh progres dan riwayat belajar pada akun ini? Tindakan ini tidak dapat dibatalkan.'
     );
     if (!ok) return;
     try {
-      resetAll();
+      setResetting(true);
+      await resetAll();
       setRecords(getRecords());
       setLast(getLast());
       setFilter('semua');
       setShowAll(false);
       setResetError('');
     } catch {
-      setResetError('Progres tidak dapat dihapus. Periksa izin penyimpanan browser.');
-    }
+      setResetError('Progres tidak dapat dihapus. Silakan coba lagi.');
+    } finally { setResetting(false); }
   };
 
   return (
@@ -404,9 +409,10 @@ export default function ProgressPage() {
         <button
           type="button"
           onClick={handleReset}
+          disabled={resetting}
           className="rounded-xl border border-red-200 px-4 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-50"
         >
-          Hapus progres di perangkat ini
+          Hapus progres pada akun ini
         </button>
       </div>
       {resetError && <p role="alert" className="mt-3 text-sm text-red-700">{resetError}</p>}

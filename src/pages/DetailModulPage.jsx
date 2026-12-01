@@ -1,11 +1,10 @@
-import { useEffect } from 'react';
 import '../styles/topics.css';
 import { Link } from 'react-router-dom';
 import LearnShell from '../components/LearnShell';
 import { isAvailable } from '../data/topics';
 import { useContent } from '../context/ContentContext';
 import { activityTotal, getMaterialSteps } from '../data/topicContent';
-import { getMaterialParts, getRecord, touch } from '../utils/progressStore';
+import { getMaterialParts, getRecord } from '../utils/progressStore';
 import { topicStatus } from '../utils/rules';
 
 const formatDate = (value) =>
@@ -42,10 +41,6 @@ export default function DetailModulPage({ topic }) {
 
   const record = getRecord(topic.slug);
   const readParts = getMaterialParts(topic.slug);
-
-  useEffect(() => {
-  if (isAvailable(topic)) touch(topic.slug, 'topic');
-}, [topic]);
 
   const status = topicStatus(record, topic.has);
   const attempts = record.a || [];

@@ -15,7 +15,7 @@ const benefits = [
  ['team','Siap Berpartisipasi','Menjadi pengguna digital yang bertanggung jawab, aktif, dan positif.','#ece6fd'],
 ];
 const journey = [['books','Materi','Pelajari konsep dengan penjelasan lengkap.'],['detective','Investigasi Kasus','Analisis kasus nyata dan temukan solusinya.'],['check','Latihan Soal','Uji pemahamanmu dengan soal interaktif.']];
-const about = [['Misi Kami','Membantu pengguna berpikir kritis, aman, dan bijak saat menggunakan teknologi dan media digital.'],['Cara Belajar','Belajar melalui materi, investigasi kasus, dan latihan soal sesuai ketersediaan setiap topik. Progres tersimpan di perangkatmu.'],['Empat Pilar','Digital Skills, Digital Culture, Digital Ethics, dan Digital Safety, disusun agar saling melengkapi.']];
+const about = [['Misi Kami','Membantu pengguna berpikir kritis, aman, dan bijak saat menggunakan teknologi dan media digital.'],['Cara Belajar','Belajar melalui materi, investigasi kasus, dan latihan soal sesuai ketersediaan setiap topik. Progres materi tersimpan pada akunmu.'],['Empat Pilar','Digital Skills, Digital Culture, Digital Ethics, dan Digital Safety, disusun agar saling melengkapi.']];
 function Art({name,alt='',...props}) { return <img src={`${base}${name}.webp`} alt={alt} {...props}/>; }
 function Heading({children}) { return <div className="bar-h"><h2>{children}</h2></div>; }
 function resume(last,records,getTopic) {

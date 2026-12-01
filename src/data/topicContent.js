@@ -1,3 +1,4 @@
+import { getOutline } from '../utils/progressStore';
 // Konten alur belajar (diambil dari prototipe HTML). Tambah topik lain dengan struktur yang sama.
 import { materiData } from "./materiData";
 
@@ -185,6 +186,8 @@ export function getTopicContent(topic) {
 
 // Daftar bagian materi: Pengantar, isi, Ringkasan.
 export function getMaterialSteps(topic) {
+  const outline = getOutline(topic.slug);
+  if (outline) return outline;
   const c = getTopicContent(topic);
   const body = c.sec.map((s) => s.h.replace(/^Konsep \d+:\s*/, ''));
   return ['Pengantar', ...body, 'Ringkasan'];
