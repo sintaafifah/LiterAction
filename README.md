@@ -1,16 +1,22 @@
-# React + Vite
+# LiterAction — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Platform pembelajaran literasi digital berbasis React, Vite dan Tailwind CSS.
 
-Currently, two official plugins are available:
+## Menjalankan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Gunakan Node.js yang kompatibel dengan Vite 8 (20.19+ atau 22.12+).
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+npm run lint
+npm run build
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Frontend ini menggabungkan patch 1–8. Progres disimpan di localStorage perangkat. Login dan register belum terhubung ke Supabase; jangan gunakan kredensial asli untuk pengujian. Route /dashboard dialihkan ke beranda. Konten tetap statis.
 
-## Expanding the ESLint configuration
+## Pengujian
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Pemeriksaan sintaks JS/JSX, resolusi import relatif, parsing CSS dan jalur gambar literal dilakukan. Build, ESLint dan pengujian visual browser belum dilakukan karena paket npm tidak tersedia di cache offline. Pengujian skor sempurna phishing dilakukan secara terpisah.
+
+Untuk deployment BrowserRouter, konfigurasikan SPA fallback ke index.html pada hosting yang dipilih.

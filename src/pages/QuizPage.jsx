@@ -1,269 +1,313 @@
+import '../styles/quiz.css';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import LearnShell from '../components/LearnShell';
+import { fetchQuiz } from '../lib/content';
+import { useContentQuery } from '../lib/useContentQuery';
+import { getPillar } from '../data/topics';
+import { getRecord, submitQuiz, saveQuizDraft } from '../utils/progressStore';
 
-import React, { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { modulesData } from '../mockData';
-import { saveProgress } from '../utils/progressStorage';
 
-const questions = [
-  {
-    question: 'Apa yang dimaksud dengan phishing?',
-    options: [
-      'Teknik meningkatkan kecepatan internet',
-      'Upaya penipuan untuk mencuri informasi pribadi',
-      'Aplikasi untuk melindungi perangkat',
-      'Cara menyimpan data secara online',
-    ],
-    answer: 1,
-    explanation:
-      'Phishing merupakan upaya penipuan yang bertujuan mencuri informasi pribadi seperti kata sandi dan kode OTP.',
-  },
-  {
-    question: 'Apa tanda yang mencurigakan dari alamat email pengirim?',
-    options: [
-      'Menggunakan alamat email resmi',
-      'Memiliki tanda tangan perusahaan',
-      'Menggunakan domain yang tidak sesuai dengan identitas pengirim',
-      'Menggunakan nama perusahaan yang dikenal',
-    ],
-    answer: 2,
-    explanation:
-      'Domain yang tidak sesuai dengan identitas pengirim dapat menjadi tanda bahwa email tersebut palsu.',
-  },
-  {
-    question: 'Apa yang harus dilakukan ketika seseorang meminta kode OTP kamu?',
-    options: [
-      'Tidak membagikan kode OTP kepada siapa pun',
-      'Memberikannya jika orang tersebut mengaku petugas',
-      'Mengirimkannya melalui email',
-      'Membagikannya kepada teman',
-    ],
-    answer: 0,
-    explanation:
-      'Kode OTP bersifat rahasia dan tidak boleh dibagikan kepada siapa pun, termasuk pihak yang mengaku sebagai petugas resmi.',
-  },
-  {
-    question: 'Kamu menerima pesan bahwa akun akan diblokir dalam 24 jam. Apa tindakan paling tepat?',
-    options: [
-      'Langsung mengeklik tautan dalam pesan',
-      'Memeriksa akun melalui aplikasi atau situs resmi',
-      'Membalas pesan dengan informasi pribadi',
-      'Mengirimkan kata sandi untuk verifikasi',
-    ],
-    answer: 1,
-    explanation:
-      'Jangan terburu-buru mengeklik tautan. Periksa informasi melalui aplikasi atau situs resmi layanan tersebut.',
-  },
-  {
-    question: 'Apakah situs dengan HTTPS selalu aman dan terpercaya?',
-    options: [
-      'Ya, semua situs HTTPS pasti resmi',
-      'Ya, karena HTTPS menjamin tidak ada penipuan',
-      'Tidak, karena HTTPS hanya menunjukkan koneksi terenkripsi',
-      'Tidak, karena HTTPS berarti situs tersebut berbahaya',
-    ],
-    answer: 2,
-    explanation:
-      'HTTPS membantu mengenkripsi koneksi, tetapi tidak menjamin bahwa pemilik situs memiliki identitas yang terpercaya.',
-  },
-];
+const isRefl = (q) => q.type === 'refl';
+const isMulti = (q) => q.type === 'multi';
 
-export default function QuizPage() {
-  const { id } = useParams();
-  const module = modulesData.find((item) => String(item.id) === id);
+export default function QuizPage({ topic }) {
+  return <QuizLoader key={topic.id} topic={topic} />;
+}
+function QuizLoader({topic}) {
+  const fetcher=useCallback(()=>fetchQuiz(topic.id),[topic.id]);
+  const {data,loading,error,reload}=useContentQuery(fetcher);
+  if(loading || error || !data?.questions?.length) return <LearnShell active="topik" title="Latihan Soal"><p>{loading?'Memuat soal...':error || 'Soal belum tersedia'}</p>{error && <button onClick={reload}>Coba lagi</button>}<Link to={`/modul/${topic.slug}`}>Kembali ke topik</Link></LearnShell>;
+  return <QuizSession key={data.id} topic={topic} quiz={data}/>;
+}
 
-  const [answers, setAnswers] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-  const [warning, setWarning] = useState('');
+function QuizSession({ topic, quiz }) {
+  const navigate = useNavigate();
+  const pillar = getPillar(topic.pillar);
+  const questions = quiz.questions;
+  const [draft] = useState(()=>{const d=getRecord(topic.slug).quizDraft;return d?.quizId===quiz.id && d.version===quiz.version?d:{};});
+  const lock=useRef(false);
 
-  const score = questions.reduce((total, question, index) => {
-    return total + (answers[index] === question.answer ? 20 : 0);
-  }, 0);
-
-  const handleSubmit = () => {
-  if (Object.keys(answers).length !== questions.length) {
-    setWarning('Silakan jawab semua pertanyaan terlebih dahulu.');
-    return;
-  }
-
-  setWarning('');
-
-  saveProgress({
-    moduleId: Number(id),
-    type: 'assessment',
-    score: score,
+  const [current, setCurrent] = useState(() => Math.min(Math.max(0, Math.trunc(Number(draft.current) || 0)), Math.max(0, questions.length - 1)));
+  const [answers, setAnswers] = useState(() => draft.answers || {});
+  const [confirming, setConfirming] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [previousBest] = useState(() => {
+    const attempts = getRecord(topic.slug).a || [];
+    return attempts.length ? Math.max(...attempts.map((a) => a.score.pct)) : null;
   });
 
-  setSubmitted(true);
-};
+  const [draftError,setDraftError]=useState('');
+  useEffect(()=>{
+    if(sending || lock.current)return;
+    let active=true;
+    const timer=setTimeout(()=>saveQuizDraft(topic.slug,{quizId:quiz.id,version:quiz.version,current,answers}).then(()=>{if(active)setDraftError('');}).catch(()=>{if(active)setDraftError('Draft gagal disimpan. Ubah jawaban atau coba lagi.');}),350);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[topic.slug,quiz.id,quiz.version,current,answers,sending]);
 
-  if (!module) {
+  if (questions.length === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <h2 className="text-xl font-bold text-slate-800">
-            Modul Tidak Ditemukan
-          </h2>
-          <Link to="/modul" className="mt-4 inline-block text-sky-600">
-            Kembali ke Modul
+      <LearnShell active="topik" title="Latihan Soal">
+        <div className="mx-auto max-w-md rounded-xl border border-sky-100 bg-white p-8 text-center ">
+          <h2 className="text-xl font-bold text-slate-800">Soal belum tersedia</h2>
+          <p className="mt-2 text-sm text-slate-500">
+            Latihan soal untuk topik {topic.title} masih disiapkan.
+          </p>
+          <Link
+            to={`/modul/${topic.slug}`}
+            className="mt-5 inline-block rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold !text-white hover:bg-blue-700"
+          >
+            Kembali ke topik
           </Link>
         </div>
-      </div>
+      </LearnShell>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-[#f5f9ff] px-4 py-8 sm:px-8">
-      <div className="mx-auto max-w-4xl">
-        <Link
-          to={`/modul/${id}/investigasi`}
-          className="text-sm font-semibold text-sky-600 hover:text-sky-800"
-        >
-          ← Kembali ke Investigation Lab
-        </Link>
+  const q = questions[current];
+  const value = answers[q.id];
+  const isLast = current === questions.length - 1;
+  const graded = questions.filter((x) => !isRefl(x));
+  const totalPoints = graded.reduce((n, x) => n + x.pts, 0);
 
-        <div className="mt-6 rounded-3xl bg-gradient-to-r from-sky-600 to-blue-700 p-6 text-white sm:p-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-sky-100">
-            Assessment / Latihan Soal
-          </span>
-          <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
-            Uji Pemahamanmu!
-          </h1>
-          <p className="mt-2 text-sm text-sky-100">
-            {module.title} · Jawab 5 pertanyaan untuk menguji pemahamanmu tentang phishing.
-          </p>
-          <div className="mt-5 flex gap-4 text-sm">
-            <span>5 Pertanyaan</span>
-            <span>•</span>
-            <span>100 Poin Maksimal</span>
+  const isAnswered = (x) => {
+    const a = answers[x.id];
+    if (isRefl(x)) return typeof a === 'string' && a.trim().length >= quiz.reflection_min_length;
+    const valid = (i) => Number.isInteger(i) && i >= 0 && i < x.options.length;
+    return isMulti(x) ? Array.isArray(a) && a.length > 0 && a.every(valid) : valid(a);
+  };
+  const answeredCount = questions.filter(isAnswered).length;
+  const unanswered = graded.filter((x) => !isAnswered(x));
+
+  const pick = (i) => {
+    if (isMulti(q)) {
+      const now = Array.isArray(value) ? value : [];
+      setAnswers({
+        ...answers,
+        [q.id]: now.includes(i) ? now.filter((x) => x !== i) : [...now, i],
+      });
+    } else {
+      setAnswers({ ...answers, [q.id]: i });
+    }
+  };
+
+  const jump = (i) => {
+    setConfirming(false);
+    setCurrent(i);
+  };
+
+  // await dipakai supaya nanti tetap jalan saat submitQuiz berpindah ke Supabase (async).
+  const send = async () => {
+    if (lock.current || questions.some(x=>!isAnswered(x))) return;
+    lock.current=true;
+    setSending(true);
+    const reflectionQ = questions.find(isRefl);
+    const rawReflection = reflectionQ ? answers[reflectionQ.id] : '';
+    const reflection = typeof rawReflection === 'string' ? rawReflection.trim() : '';
+    setError('');
+    try {
+      const attempt = await submitQuiz(topic.slug, quiz.id, Object.fromEntries(graded.map(x=>[x.id,answers[x.id]])), reflection, questions);
+      navigate(`/modul/${topic.slug}/hasil/${attempt.id}`);
+    } catch {
+      setError('Jawaban belum berhasil disimpan. Silakan coba lagi.');
+      lock.current=false;
+      setSending(false);
+    }
+  };
+
+  return (
+    <LearnShell active="topik" title="Latihan Soal">
+      <nav className="mb-5 flex flex-wrap items-center gap-2 text-sm" aria-label="Breadcrumb">
+        <Link to="/modul" className="font-semibold text-sky-700 hover:text-sky-900">
+          Topik
+        </Link>
+        <span className="text-slate-300">›</span>
+        <Link to={`/modul?pilar=${topic.pillar}`} className="text-slate-500 hover:text-sky-700">
+          {pillar.name}
+        </Link>
+        <span className="text-slate-300">›</span>
+        <Link to={`/modul/${topic.slug}`} className="text-slate-500 hover:text-sky-700">
+          {topic.title}
+        </Link>
+        <span className="text-slate-300">›</span>
+        <span className="font-semibold text-slate-700">Latihan soal</span>
+      </nav>
+
+      <div className="lt-quiz mx-auto max-w-3xl">
+        <div className="rounded-xl border border-blue-100 bg-blue-50 p-5 sm:p-6">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Latihan Soal</span>
+          <h2 className="mt-2 text-2xl font-bold text-slate-800 sm:text-2xl">Uji Pemahamanmu</h2>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
+            <span>{questions.length} Soal</span>
+            <span>{totalPoints} Poin Maksimal</span>
+            <span>Batas lulus {quiz.passing_score}%</span>
+            {previousBest !== null && <span>Nilai tertinggimu {previousBest}%</span>}
           </div>
         </div>
 
-        {submitted && (
-          <div className="mt-6 rounded-2xl border border-sky-100 bg-white p-6 text-center shadow-sm">
-            <p className="text-sm font-semibold text-sky-600">
-              Hasil Assessment
-            </p>
-            <p className="mt-2 text-5xl font-bold text-sky-700">
-              {score}/100
-            </p>
-            <p className="mt-3 text-sm text-slate-500">
-              {score >= 80
-                ? 'Hebat! Kamu sudah memahami materi dengan baik.'
-                : score >= 60
-                ? 'Bagus! Yuk, pelajari kembali beberapa materi.'
-                : 'Jangan menyerah! Coba pelajari kembali materi sebelumnya.'}
-            </p>
-          </div>
-        )}
+        <p className="mt-5 text-sm text-slate-600">{answeredCount} dari {questions.length} soal dijawab</p>
+        <div
+          className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full rounded-full bg-sky-500 transition-all duration-300"
+            style={{ width: `${(answeredCount / questions.length) * 100}%` }}
+          />
+        </div>
 
-        <div className="mt-6 space-y-5">
-          {questions.map((question, index) => (
-            <div
-              key={index}
-              className="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm sm:p-6"
+        <div className="mt-4 flex flex-wrap gap-2" aria-label="Navigasi soal">
+          {questions.map((x, j) => (
+            <button
+              key={x.id}
+              type="button"
+              disabled={sending}
+              onClick={() => jump(j)}
+              aria-label={`Soal ${j + 1}${isAnswered(x) ? ', sudah dijawab' : ''}`}
+              aria-current={j === current ? 'true' : undefined}
+              className={`h-10 w-10 rounded-xl text-sm font-bold transition ${
+                j === current
+                  ? 'bg-blue-600 text-white'
+                  : isAnswered(x)
+                    ? 'bg-sky-100 text-sky-700'
+                    : 'border border-slate-200 bg-white text-slate-500 hover:border-sky-300'
+              }`}
             >
-              <p className="text-xs font-bold uppercase tracking-wide text-sky-600">
-                Pertanyaan {index + 1} dari {questions.length}
-              </p>
-
-              <h2 className="mt-2 font-bold text-slate-800">
-                {question.question}
-              </h2>
-
-              <div className="mt-4 space-y-3">
-                {question.options.map((option, optionIndex) => {
-                  const isSelected = answers[index] === optionIndex;
-                  const isCorrect = question.answer === optionIndex;
-
-                  let optionStyle = 'border-slate-200 hover:border-sky-300';
-
-                  if (!submitted && isSelected) {
-                    optionStyle = 'border-sky-500 bg-sky-50';
-                  }
-
-                  if (submitted && isCorrect) {
-                    optionStyle = 'border-green-400 bg-green-50';
-                  } else if (submitted && isSelected && !isCorrect) {
-                    optionStyle = 'border-red-300 bg-red-50';
-                  }
-
-                  return (
-                    <button
-                      key={optionIndex}
-                      type="button"
-                      disabled={submitted}
-                      onClick={() =>
-                        setAnswers({
-                          ...answers,
-                          [index]: optionIndex,
-                        })
-                      }
-                      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${optionStyle} ${
-                        submitted ? 'cursor-default' : 'cursor-pointer'
-                      }`}
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
-                        {String.fromCharCode(65 + optionIndex)}
-                      </span>
-                      <span className="flex-1 text-slate-700">{option}</span>
-                      {submitted && isCorrect && (
-                        <span className="text-xs font-bold text-green-700">
-                          Benar
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {submitted && (
-                <div className="mt-4 rounded-xl bg-sky-50 p-4">
-                  <p className="text-sm font-bold text-sky-800">
-                    Pembahasan
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {question.explanation}
-                  </p>
-                </div>
-              )}
-            </div>
+              {j + 1}
+            </button>
           ))}
         </div>
 
-        {warning && (
-          <p className="mt-4 text-sm font-semibold text-red-500">
-            {warning}
+        <section className="mt-5 rounded-xl border border-sky-100 bg-white p-6 ">
+          <p className="text-xs text-slate-400">
+            <b className="text-slate-600">
+              Soal {current + 1} dari {questions.length}
+            </b>
+            {' · '}
+            {isRefl(q) ? 'Refleksi (tidak dinilai)' : `${q.diff} · ${q.pts} poin`}
+            {isMulti(q) && ' · Pilih semua yang tepat'}
           </p>
-        )}
+          <h3 className="mt-2 text-lg font-bold leading-snug text-slate-800">{q.question}</h3>
 
-        {!submitted ? (
-          <button
-            onClick={handleSubmit}
-            className="mt-6 w-full rounded-xl bg-sky-600 px-6 py-4 font-bold text-white transition hover:bg-sky-700"
+          {isRefl(q) ? (
+            <>
+              <label htmlFor="jawaban-refleksi" className="sr-only">
+                Jawaban refleksi
+              </label>
+              <textarea
+                id="jawaban-refleksi"
+                rows={4}
+                disabled={sending}
+                value={value || ''}
+                onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
+                placeholder="Tulis jawabanmu"
+                className="mt-4 w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              />
+            </>
+          ) : (
+            <div
+              className="mt-4 space-y-3"
+              role={isMulti(q) ? 'group' : 'radiogroup'}
+              aria-label="Pilihan jawaban"
+            >
+              {q.options.map((option, i) => {
+                const on = Array.isArray(value) ? value.includes(i) : value === i;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role={isMulti(q) ? 'checkbox' : 'radio'}
+                    aria-checked={on}
+                    disabled={sending}
+                    onClick={() => pick(i)}
+                    className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left text-sm transition ${
+                      on ? 'border-sky-500 bg-sky-50' : 'border-slate-200 hover:border-sky-300'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center text-xs font-bold ${
+                        isMulti(q) ? 'rounded-md' : 'rounded-full'
+                      } ${on ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}
+                    >
+                      {String.fromCharCode(65 + i)}
+                    </span>
+                    <span className="flex-1 text-slate-700">{option}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {draftError && <p role="alert" className="mt-4 text-sm text-red-700">{draftError}</p>}
+        {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+        {confirming && (
+          <div
+            className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5"
+            role="region"
+            aria-label="Konfirmasi"
           >
-            Kirim Jawaban
-          </button>
-        ) : (
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <button
-              onClick={() => {
-                setAnswers({});
-                setSubmitted(false);
-                setWarning('');
-              }}
-              className="rounded-xl border border-sky-200 bg-white px-6 py-4 font-semibold text-sky-700 hover:bg-sky-50"
-            >
-              Ulangi Kuis
-            </button>
-            <Link
-              to={`/modul/${id}`}
-              className="rounded-xl bg-sky-600 px-6 py-4 text-center font-semibold text-white hover:bg-sky-700"
-            >
-              Kembali ke Modul
-            </Link>
+            <p className="font-bold text-slate-800">Kirim jawaban sekarang?</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              {unanswered.length > 0
+                ? `Masih ada ${unanswered.length} soal belum dijawab (nomor ${unanswered
+                    .map((x) => questions.indexOf(x) + 1)
+                    .join(', ')}). Lengkapi sebelum mengirim.`
+                : 'Semua soal yang dinilai sudah dijawab.'}{' '}
+              {questions.some(x=>isRefl(x) && !isAnswered(x)) && ` Refleksi minimal ${quiz.reflection_min_length} karakter. `} Setelah dikirim, jawaban tidak bisa diubah, tetapi kamu bisa mencoba lagi.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={send}
+                disabled={sending || questions.some(x=>!isAnswered(x))}
+                className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {sending ? 'Menyimpan...' : 'Ya, kirim'}
+              </button>
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => setConfirming(false)}
+                className="rounded-xl border border-sky-200 bg-white px-5 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50"
+              >
+                Kembali periksa
+              </button>
+            </div>
           </div>
         )}
+
+        <div className="mt-5 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => jump(current - 1)}
+            disabled={sending || current === 0}
+            className="rounded-xl border border-sky-200 bg-white px-5 py-3 text-sm font-semibold text-sky-700 hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            ← Sebelumnya
+          </button>
+          {isLast ? (
+            <button
+              type="button"
+              disabled={sending}
+              onClick={() => setConfirming(true)}
+              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              Kirim jawaban
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={sending}
+              onClick={() => jump(current + 1)}
+              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              Berikutnya →
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </LearnShell>
   );
 }

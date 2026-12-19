@@ -1,16 +1,22 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import "../styles/auth.css";
+import { Link, useLocation } from "react-router-dom";
+import { login } from "../lib/auth";
 
 function LoginPage() {
+  const location = useLocation();
+  const [loading, setLoading] = useState(false);
 const [showPassword, setShowPassword] = useState(false);
 const [email, setEmail] = useState("");
 const [password, setPassword] = useState("");
 const [error, setError] = useState("");
 
 
-const handleLogin = (e) => {
+const handleLogin = async (e) => {
   e.preventDefault();
+  if (loading) return;
+  setError("");
 
   if (!email.trim()) {
     setError("Email wajib diisi.");
@@ -24,20 +30,37 @@ const handleLogin = (e) => {
 
   const emailPattern = new RegExp("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
-if (!emailPattern.test(email)) {
+if (!emailPattern.test(email.trim())) {
   setError("Format email tidak valid.");
   return;
 }
 
-  setError("");
+    setLoading(true);
+
+  try {
+    await login(email, password);
+
+  } catch (err) {
+    if (err.code === "invalid_credentials") {
+      setError("Email atau password salah.");
+    } else if (err.code === "email_not_confirmed") {
+      setError("Silakan konfirmasi email terlebih dahulu.");
+    } else if (err.code === "over_request_rate_limit") {
+      setError("Terlalu banyak percobaan. Silakan coba beberapa saat lagi.");
+    } else {
+      setError("Gagal masuk. Silakan coba kembali.");
+    }
+  } finally {
+    setLoading(false);
+  }
 };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-blue-50">
-      <div className="mx-auto grid min-h-screen max-w-[960px] items-center gap-6 px-5 py-3 md:grid-cols-2 md:px-8">
+    <div className="lt-auth">
+      <div className="lt-auth-grid">
 
         {/* Ilustrasi */}
-        <div className="hidden flex-col items-center justify-center text-center md:flex">
+        <div className="lt-auth-intro">
           <img
             src="/images/literaction-logo.png"
             alt="Logo LiterAction"
@@ -50,11 +73,11 @@ if (!emailPattern.test(email)) {
             className="w-full max-w-[240px] object-contain"
           />
 
-          <h2 className="mt-3 font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="mt-3 font-heading text-xl font-semibold text-slate-900">
             Selamat Datang Kembali!
           </h2>
 
-          <p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-600">
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
             Lanjutkan perjalanan belajarmu dan kembangkan kemampuan
             literasi digital bersama LiterAction.
           </p>
@@ -62,7 +85,7 @@ if (!emailPattern.test(email)) {
 
         {/* Form Login */}
         <div className="flex justify-center">
-          <div className="w-full max-w-[380px] rounded-[24px] border-2 border-sky-100 bg-white p-5 shadow-xl shadow-blue-100/50">
+          <div className="lt-auth-card">
 
             <div className="mb-5 text-center md:text-left">
               <div className="mb-3 flex justify-center md:hidden">
@@ -73,19 +96,20 @@ if (!emailPattern.test(email)) {
                 />
               </div>
 
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              <span className="text-sm font-medium text-blue-600">
                 Selamat Datang
               </span>
 
-              <h1 className="mt-1 font-heading text-2xl font-extrabold text-slate-900">
+              <h1 className="mt-1 font-heading text-2xl font-semibold text-slate-900">
                 Masuk ke Akun
               </h1>
 
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">
                 Masukkan email dan password untuk melanjutkan
                 pembelajaranmu.
               </p>
             </div>
+
 
             <form onSubmit={handleLogin}>
 
@@ -93,7 +117,7 @@ if (!emailPattern.test(email)) {
               <div className="mb-4">
                 <label
                   htmlFor="email"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
                   Email
                 </label>
@@ -106,7 +130,7 @@ if (!emailPattern.test(email)) {
   value={email}
   onChange={(e) => setEmail(e.target.value)}
   required
-  className="w-full rounded-xl border-2 border-sky-100 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+  className="lt-auth-input"
 />
               </div>
 
@@ -114,7 +138,7 @@ if (!emailPattern.test(email)) {
               <div className="mb-5">
                 <label
                   htmlFor="password"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
                   Password
                 </label>
@@ -128,7 +152,7 @@ if (!emailPattern.test(email)) {
   value={password}
   onChange={(e) => setPassword(e.target.value)}
   required
-  className="w-full rounded-xl border-2 border-sky-100 px-3 py-2.5 pr-16 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+  className="lt-auth-input lt-auth-password"
 />
 
                   <button
@@ -156,7 +180,7 @@ if (!emailPattern.test(email)) {
               </div>
 
               {error && (
-  <p className="mb-4 text-xs font-medium text-red-600">
+  <p role="status" className="lt-auth-message">
     {error}
   </p>
 )}
@@ -164,18 +188,19 @@ if (!emailPattern.test(email)) {
               {/* Tombol Masuk */}
               <button
                 type="submit"
-                className="w-full rounded-full bg-blue-600 px-5 py-3 text-sm font-heading font-bold !text-white shadow-lg shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700"
+                disabled={loading}
+                className="lt-auth-submit"
               >
-                Masuk
+                {loading ? "Memproses..." : "Masuk"}
               </button>
 
             </form>
 
             {/* Link Register */}
-            <p className="mt-5 text-center text-xs text-slate-600">
+            <p className="mt-5 text-center text-sm text-slate-600">
               Belum punya akun?{" "}
               <Link
-                to="/register"
+                to="/register" state={location.state}
                 className="font-bold text-blue-600 hover:text-blue-800"
               >
                 Daftar Sekarang
