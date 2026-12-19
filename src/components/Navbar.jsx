@@ -11,8 +11,8 @@ const navLinks = [
 ];
 
 const navClass = ({ isActive }) =>
-  `font-ui text-sm font-semibold transition hover:text-blue-600 ${
-    isActive ? "!text-blue-600 bg-blue-50 rounded-lg px-3 py-2" : "!text-slate-700 px-3 py-2"
+  `font-body text-[16px] font-semibold transition hover:text-blue-600 ${
+    isActive ? "!text-blue-600 bg-blue-50 rounded-lg px-3 py-3" : "!text-slate-700 px-3 py-3"
   }`;
 
 function Navbar() {
@@ -46,10 +46,10 @@ function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-sky-100 bg-white">
+    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
       <nav
         aria-label="Navigasi utama"
-        className="mx-auto flex min-h-16 max-w-[1080px] items-center justify-between gap-4 px-4 sm:px-5 py-3"
+        className="mx-auto flex min-h-[72px] max-w-[1200px] items-center justify-between gap-4 px-5 lg:px-8 py-3"
       >
         <Link
           to="/"
@@ -59,11 +59,11 @@ function Navbar() {
           <img
             src="/images/literaction-logo.png"
             alt="LiterAction"
-            className="h-12 w-auto object-contain"
+            className="h-10 w-auto object-contain"
           />
         </Link>
 
-        <div className="hidden items-center gap-2 xl:gap-7 lg:flex">
+        <div className="hidden items-center gap-1 xl:gap-4 lg:flex">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}
@@ -90,7 +90,7 @@ function Navbar() {
 
                 <span
                   title={fullName}
-                  className="max-w-[110px] truncate font-ui text-sm font-semibold text-slate-700"
+                  className="max-w-[96px] truncate font-ui text-sm font-semibold text-slate-700"
                 >
                   {fullName}
                 </span>
@@ -100,7 +100,7 @@ function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="rounded-full border border-blue-600 px-4 py-2 font-ui text-sm font-bold text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
+                className="rounded-full border border-blue-600 min-h-11 px-4 py-2 font-ui text-sm font-bold text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
               >
                 {loggingOut ? "Memproses..." : "Keluar"}
               </button>
@@ -109,14 +109,14 @@ function Navbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-full border border-blue-600 px-5 py-2 font-ui text-sm font-bold !text-blue-600 transition hover:bg-blue-50"
+                className="rounded-full border border-blue-600 min-h-11 px-5 py-2 font-ui text-sm font-bold !text-blue-600 transition hover:bg-blue-50"
               >
                 Masuk
               </Link>
 
               <Link
                 to="/register"
-                className="rounded-full bg-blue-600 px-5 py-2 font-ui text-sm font-bold !text-white transition hover:bg-blue-700"
+                className="rounded-full bg-blue-600 min-h-11 px-5 py-2 font-ui text-sm font-bold !text-white transition hover:bg-blue-700"
               >
                 Daftar
               </Link>
@@ -146,7 +146,7 @@ function Navbar() {
         id="mobile-navigation"
         className={`${menuOpen ? "block" : "hidden"} border-t border-sky-100 bg-white px-5 py-4 lg:hidden`}
       >
-        <div className="mx-auto flex max-w-[1080px] flex-col gap-4">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-4">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}
@@ -184,7 +184,7 @@ function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="rounded-full border border-blue-600 px-4 py-2 text-center font-ui text-sm font-bold text-blue-600 disabled:opacity-50"
+                className="rounded-full border border-blue-600 min-h-11 px-4 py-2 text-center font-ui text-sm font-bold text-blue-600 disabled:opacity-50"
               >
                 {loggingOut ? "Memproses..." : "Keluar"}
               </button>
@@ -194,7 +194,7 @@ function Navbar() {
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="flex-1 rounded-full border border-blue-600 px-4 py-2 text-center font-ui text-sm font-bold !text-blue-600"
+                className="flex-1 rounded-full border border-blue-600 min-h-11 px-4 py-2 text-center font-ui text-sm font-bold !text-blue-600"
               >
                 Masuk
               </Link>

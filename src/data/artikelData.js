@@ -28,7 +28,7 @@ export const ARTICLES = [
         "text": "Di LiterAction, keempat kemampuan itu dilatih lewat empat pilar: Digital Skills, Digital Culture, Digital Ethics, dan Digital Safety. Aktivitas belajar mencakup materi, investigasi kasus, dan latihan soal sesuai ketersediaan topik."
       }
     ],
-    "cover": "/images/pillar-digital-skills.jpg"
+    "cover": "/images/apa-itu-literasi-digital.webp"
   },
   {
     "slug": "mengenali-pesan-phishing-dalam-empat-langkah",
@@ -55,7 +55,7 @@ export const ARTICLES = [
         "text": "Jika terlanjur memberi data, segera ganti kata sandi akun yang asli, aktifkan verifikasi dua langkah, dan hubungi layanan resmi."
       }
     ],
-    "cover": "/images/home-reference/detective.webp"
+    "cover": "/images/mengenali-pesan-phishing-dalam-empat-langkah.webp"
   },
   {
     "slug": "tiga-pertanyaan-sebelum-membagikan-data",
@@ -81,7 +81,7 @@ export const ARTICLES = [
         "text": "Di Indonesia, Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022) mengatur hak pemilik data, termasuk untuk mengetahui bagaimana datanya dipakai."
       }
     ],
-    "cover": "/images/home-reference/laptop.webp"
+    "cover": "/images/tiga-pertanyaan-sebelum-membagikan-data.webp"
   },
   {
     "slug": "jejak-digital-apa-yang-internet-ketahui-tentangmu",
@@ -127,7 +127,7 @@ export const ARTICLES = [
         ]
       }
     ],
-    "cover": "/images/home-reference/student.webp"
+    "cover": "/images/jejak-digital-apa-yang-internet-ketahui-tentangmu.webp"
   },
   {
     "slug": "ai-dalam-kehidupan-sehari-hari-membantu-atau-menggantikan",
@@ -174,7 +174,7 @@ export const ARTICLES = [
         ]
       }
     ],
-    "cover": "/images/home-reference/heroart.webp"
+    "cover": "/images/ai-dalam-kehidupan-sehari-hari-membantu-atau-menggantikan.webp"
   },
   {
     "slug": "hoaks-atau-fakta-cara-cek-informasi-viral",
@@ -202,7 +202,7 @@ export const ARTICLES = [
         "text": "Jika belum yakin, lebih baik tidak membagikan. Satu orang yang berhenti menyebarkan hoaks sudah memutus satu mata rantai penyebarannya."
       }
     ],
-    "cover": "/images/home-reference/check.webp"
+    "cover": "/images/hoaks-atau-fakta-cara-cek-informasi-viral.webp"
   },
   {
     "slug": "kata-sandi-kuat-tanpa-ribet",
@@ -229,7 +229,7 @@ export const ARTICLES = [
         "text": "Jangan pernah membagikan kata sandi atau kode OTP kepada siapa pun, termasuk orang yang mengaku dari layanan resmi."
       }
     ],
-    "cover": "/images/home-reference/shield.webp"
+    "cover": "/images/kata-sandi-kuat-tanpa-ribet.webp"
   },
   {
     "slug": "etika-berkomentar-santun-di-kolom-komentar",
@@ -259,7 +259,7 @@ export const ARTICLES = [
         "text": "Kamu boleh tidak setuju. Bedanya, kritik membahas gagasan dan memberi alasan, sedangkan serangan pribadi hanya menyakiti. Jika percakapan memanas, berhenti membalas juga merupakan pilihan yang dewasa."
       }
     ],
-    "cover": "/images/home-reference/team.webp"
+    "cover": "/images/etika-berkomentar-santun-di-kolom-komentar.webp"
   },
   {
     "slug": "cyberbullying-apa-yang-bisa-kamu-lakukan",
@@ -301,7 +301,7 @@ export const ARTICLES = [
         "text": "Kamu tidak sendirian, dan meminta bantuan bukan tanda kelemahan."
       }
     ],
-    "cover": "/images/home-reference/books.webp"
+    "cover": "/images/cyberbullying-apa-yang-bisa-kamu-lakukan.webp"
   }
 ];
 
@@ -317,7 +317,7 @@ export function relatedArticles(article, limit = 3) {
 }
 
 export const PILLAR_COVER = {
-  skills: '/images/pillar-digital-skills.jpg',
+  skills: '/images/apa-itu-literasi-digital.webp',
   culture: '/images/pillar-digital-culture.jpg',
   ethics: '/images/pillar-digital-ethics.jpg',
   safety: '/images/pillar-digital-safety.jpg',

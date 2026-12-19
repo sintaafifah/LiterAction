@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import AssessmentPanel from '../components/AssessmentPanel';
 import LearnShell from '../components/LearnShell';
 import { isAvailable } from '../data/topics';
 import { useContent } from '../context/ContentContext';
@@ -328,6 +329,7 @@ export default function ProgressPage() {
         </div>
       </section>
 
+      <AssessmentPanel records={records}/>
       <section className="mt-6 rounded-2xl border border-sky-100 bg-white p-6 ">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-lg font-bold text-slate-800">Riwayat & Umpan Balik</h2>

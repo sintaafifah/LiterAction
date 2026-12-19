@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+import { useEffect } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import GlossaryPage from "./pages/GlossaryPage";
@@ -15,6 +15,7 @@ import DetailMateriPage from "./pages/DetailMateriPage";
 import CaseStudyPage from "./pages/CaseStudyPage";
 import QuizPage from "./pages/QuizPage";
 import QuizResultPage from "./pages/QuizResultPage";
+import AssessmentPage from "./pages/AssessmentPage";
 import ProgressPage from "./pages/ProgressPage";
 
 import TopicRoute from "./components/TopicRoute";
@@ -134,6 +135,7 @@ function App() {
           }
         />
 
+        <Route path="/assessment/:phase" element={<ProtectedRoute><AssessmentPage /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

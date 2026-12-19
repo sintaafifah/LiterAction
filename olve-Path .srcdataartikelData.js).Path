@@ -1,0 +1,94 @@
+[1mdiff --git a/src/data/artikelData.js b/src/data/artikelData.js[m
+[1mindex 8f87ae7..fef9ae4 100644[m
+[1m--- a/src/data/artikelData.js[m
+[1m+++ b/src/data/artikelData.js[m
+[36m@@ -28,7 +28,7 @@[m [mexport const ARTICLES = [[m
+         "text": "Di LiterAction, keempat kemampuan itu dilatih lewat empat pilar: Digital Skills, Digital Culture, Digital Ethics, dan Digital Safety. Aktivitas belajar mencakup materi, investigasi kasus, dan latihan soal sesuai ketersediaan topik."[m
+       }[m
+     ],[m
+[31m-    "cover": "/images/pillar-digital-skills.jpg"[m
+[32m+[m[32m    "cover": "/images/apa-itu-literasi-digital.webp"[m
+   },[m
+   {[m
+     "slug": "mengenali-pesan-phishing-dalam-empat-langkah",[m
+[36m@@ -55,7 +55,7 @@[m [mexport const ARTICLES = [[m
+         "text": "Jika terlanjur memberi data, segera ganti kata sandi akun yang asli, aktifkan verifikasi dua langkah, dan hubungi layanan resmi."[m
+       }[m
+     ],[m
+[31m-    "cover": "/images/home-reference/detective.webp"[m
+[32m+[m[32m    "cover": "/images/mengenali-pesan-phishing-dalam-empat-langkah.webp"[m
+   },[m
+   {[m
+     "slug": "tiga-pertanyaan-sebelum-membagikan-data",[m
+[36m@@ -81,7 +81,7 @@[m [mexport const ARTICLES = [[m
+         "text": "Di Indonesia, Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022) mengatur hak pemilik data, termasuk untuk mengetahui bagaimana datanya dipakai."[m
+       }[m
+     ],[m
+[31m-    "cover": "/images/home-reference/laptop.webp"[m
+[32m+[m[32m    "cover": "/images/tiga-pertanyaan-sebelum-membagikan-data.webp"[m
+   },[m
+   {[m
+     "slug": "jejak-digital-apa-yang-internet-ketahui-tentangmu",[m
+[36m@@ -127,7 +127,7 @@[m [mexport const ARTICLES = [[m
+         ][m
+       }[m
+     ],[m
+[31m-    "cover": "/images/home-reference/student.webp"[m
+[32m+[m[32m    "cover": "/images/jejak-digital-apa-yang-internet-ketahui-tentangmu.webp"[m
+   },[m
+   {[m
+     "slug": "ai-dalam-kehidupan-sehari-hari-membantu-atau-menggantikan",[m
+[36m@@ -174,7 +174,7 @@[m [mexport const ARTICLES = [[m
+         ][m
+       }[m
+     ],[m
+[31m-    "cover": "/images/home-reference/heroart.webp"[m
+[32m+[m[32m    "cover": "/images/ai-dalam-kehidupan-sehari-hari-membantu-atau-menggantikan.webp"[m
+   },[m
+   {[m
+     "slug": "hoaks-atau-fakta-cara-cek-informasi-viral",[m
+[36m@@ -202,7 +202,7 @@[m [mexport const ARTICLES = [[m
+         "text": "Jika belum yakin, lebih baik tidak membagikan. Satu orang yang berhenti menyebarkan hoaks sudah memutus satu mata rantai penyebarannya."[m
+       }[m
+     ],[m
+[31m-    "cover": "/images/home-reference/check.webp"[m
+[32m+[m[32m    "cover": "/images/hoaks-atau-fakta-cara-cek-informasi-viral.webp"[m
+   },[m
+   {[m
+     "slug": "kata-sandi-kuat-tanpa-ribet",[m
+[36m@@ -229,7 +229,7 @@[m [mexport const ARTICLES = [[m
+         "text": "Jangan pernah membagikan kata sandi atau kode OTP kepada siapa pun, termasuk orang yang mengaku dari layanan resmi."[m
+       }[m
+     ],[m
+[31m-    "cover": "/images/home-reference/shield.webp"[m
+[32m+[m[32m    "cover": "/images/kata-sandi-kuat-tanpa-ribet.webp"[m
+   },[m
+   {[m
+     "slug": "etika-berkomentar-santun-di-kolom-komentar",[m
+[36m@@ -259,7 +259,7 @@[m [mexport const ARTICLES = [[m
+         "text": "Kamu boleh tidak setuju. Bedanya, kritik membahas gagasan dan memberi alasan, sedangkan serangan pribadi hanya menyakiti. Jika percakapan memanas, berhenti membalas juga merupakan pilihan yang dewasa."[m
+       }[m
+     ],[m
+[31m-    "cover": "/images/home-reference/team.webp"[m
+[32m+[m[32m    "cover": "/images/etika-berkomentar-santun-di-kolom-komentar.webp"[m
+   },[m
+   {[m
+     "slug": "cyberbullying-apa-yang-bisa-kamu-lakukan",[m
+[36m@@ -301,7 +301,7 @@[m [mexport const ARTICLES = [[m
+         "text": "Kamu tidak sendirian, dan meminta bantuan bukan tanda kelemahan."[m
+       }[m
+     ],[m
+[31m-    "cover": "/images/home-reference/books.webp"[m
+[32m+[m[32m    "cover": "/images/cyberbullying-apa-yang-bisa-kamu-lakukan.webp"[m
+   }[m
+ ];[m
+ [m
+[36m@@ -317,7 +317,7 @@[m [mexport function relatedArticles(article, limit = 3) {[m
+ }[m
+ [m
+ export const PILLAR_COVER = {[m
+[31m-  skills: '/images/pillar-digital-skills.jpg',[m
+[32m+[m[32m  skills: '/images/apa-itu-literasi-digital.webp',[m
+   culture: '/images/pillar-digital-culture.jpg',[m
+   ethics: '/images/pillar-digital-ethics.jpg',[m
+   safety: '/images/pillar-digital-safety.jpg',[m

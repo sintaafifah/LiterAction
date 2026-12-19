@@ -1,4 +1,4 @@
-﻿import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function GuestRoute({ children }) {
@@ -10,7 +10,7 @@ export default function GuestRoute({ children }) {
 
   const isAllowed =
     typeof pathname === "string" &&
-    (pathname === "/progress" || pathname.startsWith("/modul/"));
+    (pathname === "/progress" || pathname === "/assessment/pre" || pathname === "/assessment/post" || pathname.startsWith("/modul/"));
 
   const destination = isAllowed
     ? {
