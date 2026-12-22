@@ -1,4 +1,4 @@
-
+﻿
 @import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Roboto:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
@@ -117,4 +117,69 @@ main :is(input, textarea, select) { max-width: 100%; }
 .lt-article-prose { font-family: "Times New Roman", Times, serif; font-size: 1.125rem; line-height: 1.8; }
 .lt-article-prose h2 { font-family: var(--font-heading); }
 @media (max-width: 560px) { .lt-article-prose { font-size: 1.0625rem; } }
+
+
+/* === Layout lebar ~2cm & motion tombol (LiterAction) === */
+:root {
+  --lt-gutter: clamp(16px, 4vw, 76px);
+}
+
+.lt-home-reference .w {
+  max-width: none !important;
+  padding-left: var(--lt-gutter) !important;
+  padding-right: var(--lt-gutter) !important;
+}
+
+main :is(.max-w-7xl, .max-w-6xl, .max-w-5xl, .max-w-4xl, .max-w-\[1200px\], .max-w-\[960px\]) {
+  max-width: none !important;
+}
+
+/* Motion saat kursor mendekati / menekan tombol */
+:is(button, a[role="button"], .btn, .as-primary, .as-secondary, .lt-auth-submit) {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              filter 180ms ease;
+  will-change: transform;
+}
+
+:is(button, a[role="button"], .btn, .as-primary, .as-secondary, .lt-auth-submit):hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 10px 22px -8px rgba(24, 90, 189, 0.38);
+}
+
+:is(button, a[role="button"], .btn, .as-primary, .as-secondary, .lt-auth-submit):active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 3px 8px -4px rgba(24, 90, 189, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a[role="button"], .btn, .as-primary, .as-secondary, .lt-auth-submit) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Perluasan khusus halaman Artikel, Topik, dan Progres */
+:is(.as-test, .lt-page, .lt-container, [class*="max-w-"]) {
+  max-width: none !important;
+  padding-left: var(--lt-gutter) !important;
+  padding-right: var(--lt-gutter) !important;
+}
+
+/* Pastikan link bergaya tombol juga dapat motion saat kursor mendekati/menekan */
+:is(a.btn, a.as-primary, a.as-secondary, .lt-auth-card a[class*="bg-"]) {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              border-color 180ms ease;
+}
+:is(a.btn, a.as-primary, a.as-secondary, .lt-auth-card a[class*="bg-"]):hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 10px 22px -8px rgba(24, 90, 189, 0.38);
+}
+:is(a.btn, a.as-primary, a.as-secondary, .lt-auth-card a[class*="bg-"]):active {
+  transform: translateY(0) scale(0.97);
+}
 

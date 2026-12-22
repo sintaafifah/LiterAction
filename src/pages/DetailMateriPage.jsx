@@ -342,7 +342,7 @@ function MaterialReader({ topic, content, steps }) {
               disabled={saving || index === 0}
               className="rounded-xl border border-sky-200 bg-white px-5 py-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              ← Sebelumnya
+              Sebelumnya
             </button>
             <button
               type="button"
@@ -350,7 +350,7 @@ function MaterialReader({ topic, content, steps }) {
               disabled={saving || (isLast && (!reflectionOk || missing !== -1))}
               className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isLast ? 'Selesaikan materi' : 'Selanjutnya'} →
+              {isLast ? 'Selesaikan materi' : 'Selanjutnya'}
             </button>
           </div>
         </section>
