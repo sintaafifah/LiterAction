@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import { isAvailable } from '../data/topics';
@@ -36,13 +36,14 @@ export default function ModulPage() {
   const [sort, setSort] = useState('pillar');
   const [availability, setAvailability] = useState('all');
   const records = getRecords();
-  const topics = TOPICS.filter(t => (active === 'semua' || t.pillar === active) && (availability === 'all' || (availability === 'ready' ? isAvailable(t) : !isAvailable(t))));
+  const filteredTopics = TOPICS.filter(t => (active === 'semua' || t.pillar === active) && (availability === 'all' || (availability === 'ready' ? isAvailable(t) : !isAvailable(t))));
+  const topics = [...filteredTopics];
   if (sort === 'az') topics.sort((a, b) => a.title.localeCompare(b.title, 'id'));
   if (sort === 'za') topics.sort((a, b) => b.title.localeCompare(a.title, 'id'));
   if (sort === 'ready') topics.sort((a, b) => Number(isAvailable(b)) - Number(isAvailable(a)));
 
   return <MainLayout>
-    <div className="topic-reference">
+    <div className="topic-reference mx-auto w-full max-w-[1440px] px-5 sm:px-7 lg:px-8">
       <section className="tpi">
         <div className="tpv"><span className="tps"/><img src="/images/topic-reference/hero.webp" alt="Maskot belajar literasi digital"/></div>
         <div className="tpt">
@@ -65,3 +66,4 @@ export default function ModulPage() {
     </div>
   </MainLayout>;
 }
+

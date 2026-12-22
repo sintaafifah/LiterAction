@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { logout } from "../lib/auth";
@@ -11,8 +11,8 @@ const navLinks = [
 ];
 
 const navClass = ({ isActive }) =>
-  `font-body text-[16px] font-semibold transition hover:text-blue-600 ${
-    isActive ? "!text-blue-600 bg-blue-50 rounded-lg px-3 py-3" : "!text-slate-700 px-3 py-3"
+  `whitespace-nowrap rounded-lg px-3.5 py-2 font-body text-[15px] leading-none font-semibold transition hover:text-blue-600 ${
+    isActive ? "!text-blue-600 bg-blue-50/90" : "!text-slate-700 hover:bg-slate-50"
   }`;
 
 function Navbar() {
@@ -49,7 +49,7 @@ function Navbar() {
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
       <nav
         aria-label="Navigasi utama"
-        className="mx-auto flex min-h-[72px] max-w-[1200px] items-center justify-between gap-4 px-5 lg:px-8 py-3"
+        className="mx-auto flex h-[72px] w-full max-w-none items-center justify-between gap-6 px-5 md:px-8"
       >
         <Link
           to="/"
@@ -63,7 +63,7 @@ function Navbar() {
           />
         </Link>
 
-        <div className="hidden items-center gap-1 xl:gap-4 lg:flex">
+        <div className="hidden items-center gap-1.5 xl:gap-2 lg:flex">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}
@@ -76,21 +76,25 @@ function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           {loading ? (
             <span className="font-ui text-sm text-slate-400">
               Memuat...
             </span>
           ) : isAuthenticated ? (
             <>
-              <div className="flex min-w-0 items-center gap-2">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 font-ui text-sm font-bold text-blue-600">
+              <div
+                className="inline-flex shrink-0 items-center rounded-full border border-slate-200/80 bg-slate-50/70 py-1 pl-1 pr-2"
+                style={{ width: "max-content", gap: "6px" }}
+              >
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 font-ui text-xs font-bold text-blue-600">
                   {fullName.charAt(0).toUpperCase()}
                 </div>
 
                 <span
                   title={fullName}
-                  className="max-w-[96px] truncate font-ui text-sm font-semibold text-slate-700"
+                  className="truncate font-ui text-sm leading-none font-semibold text-slate-800"
+                  style={{ maxWidth: "88px" }}
                 >
                   {fullName}
                 </span>
@@ -100,7 +104,7 @@ function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="rounded-full border border-blue-600 min-h-11 px-4 py-2 font-ui text-sm font-bold text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
+                className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-blue-600 px-3 font-ui text-sm font-bold !text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
               >
                 {loggingOut ? "Memproses..." : "Keluar"}
               </button>
@@ -109,14 +113,14 @@ function Navbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-full border border-blue-600 min-h-11 px-5 py-2 font-ui text-sm font-bold !text-blue-600 transition hover:bg-blue-50"
+                className="rounded-full border border-blue-600 inline-flex items-center justify-center h-11 px-5 font-ui text-sm font-bold !text-blue-600 whitespace-nowrap transition hover:bg-blue-50"
               >
                 Masuk
               </Link>
 
               <Link
                 to="/register"
-                className="rounded-full bg-blue-600 min-h-11 px-5 py-2 font-ui text-sm font-bold !text-white transition hover:bg-blue-700"
+                className="rounded-full bg-blue-600 inline-flex items-center justify-center h-11 px-5 font-ui text-sm font-bold !text-white whitespace-nowrap transition hover:bg-blue-700"
               >
                 Daftar
               </Link>
@@ -146,7 +150,7 @@ function Navbar() {
         id="mobile-navigation"
         className={`${menuOpen ? "block" : "hidden"} border-t border-sky-100 bg-white px-5 py-4 lg:hidden`}
       >
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4">
+        <div className="mx-auto flex w-full max-w-none px-[var(--lt-gutter)] flex-col gap-4">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}

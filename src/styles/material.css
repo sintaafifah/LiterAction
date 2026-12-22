@@ -25,3 +25,32 @@
 .lt-material-actions button { min-height: 44px; border-radius: 12px; }
 .lt-material-paper textarea { resize: vertical; }
 
+
+/* Lebarkan area materi di desktop / laptop */
+@media (min-width: 1024px) {
+  .lt-material {
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  .lt-material-grid {
+    grid-template-columns: 270px minmax(0, 1fr) !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  .lt-material-paper {
+    max-width: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .lt-material-prose,
+  .lt-material-prose > div,
+  .lt-material-prose p,
+  .lt-material-prose ul,
+  .lt-material-prose ol {
+    max-width: none !important;
+    width: 100% !important;
+  }
+}
